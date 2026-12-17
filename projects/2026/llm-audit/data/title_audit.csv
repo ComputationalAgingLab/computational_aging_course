@@ -1,0 +1,101 @@
+batch,n,doi,title,A,B,target,id,rating,target_hit,decoy_hit
+refs-02,18,10.1001/jamainternmed.2021.7804,Association of Telomere Length With Risk of Disease and Mortality,human telomeres and aging,computational protein structure prediction,A,1,A,1,0
+refs-04,11,10.1186/s12916-014-0171-9,Standard laboratory tests to identify older adults at increased risk of death,single-cell atlases of aging,frailty indices in aging,B,2,N,0,0
+refs-41,20,10.1093/bioinformatics/btq706,phangorn: phylogenetic analysis in R,phylogenetic tree inference software,single-cell data integration,A,3,A,1,0
+refs-24,15,10.1101/gr.222109.117,GRIDSS: sensitive and specific genomic rearrangement detection using positional de Bruijn graph assembly,human reference genomes,variant calling software,B,4,B,1,0
+refs-25,17,10.1038/ng.2892,A general framework for estimating the relative pathogenicity of human genetic variants,human genetic variant annotation,single-cell RNA sequencing analysis,A,5,A,1,0
+refs-43,11,10.1093/nar/gky1046,MaizeGDB 2018: the maize multi-genome genetics and genomics database,plant genomics databases,single-cell trajectory inference,A,6,A,1,0
+refs-32,4,10.1016/j.jmb.2025.169013,Protein Data Bank Japan: Computational Resources for Analysis of Protein Structures,protein structure databases,computational RNA secondary structure,A,7,A,1,0
+refs-43,19,10.1093/nar/gkac921,CuGenDBv2: an updated database for cucurbit genomics,frailty indices in aging,plant genomics databases,B,8,B,1,0
+refs-34,5,10.1093/bioinformatics/bth195,The DISOPRED server for the prediction of protein disorder,DNA methylation data analysis,protein disorder prediction,B,9,B,1,0
+refs-35,5,10.1016/j.jsb.2006.05.004,FREALIGN: High-resolution refinement of single particle structures,spatial transcriptomics,cryo-EM image reconstruction,B,10,B,1,0
+refs-24,2,10.1093/bioinformatics/btr509,"A statistical framework for SNP calling, mutation discovery, association mapping and population genetical parameter estimation from sequencing data",variant calling software,protein structure databases,A,11,A,1,0
+refs-20,7,10.1101/gr.094607.109,JBrowse: A next-generation genome browser,biological network visualization,genome browsers,B,12,B,1,0
+refs-23,11,10.1073/pnas.171285098,An Eulerian path approach to DNA fragment assembly,genome assembly algorithms,comparative genomics and orthology,A,13,A,1,0
+refs-19,19,10.1186/2047-217x-3-4,Understanding how and why the Gene Ontology and its annotations evolve: the GO within UniProt,gene ontology and annotations,computational pathway analysis,A,14,A,1,0
+refs-48,3,10.1038/nature11082,Topological domains in mammalian genomes identified by analysis of chromatin interactions,three-dimensional genome analysis,brain age and MRI,A,15,A,1,0
+refs-07,3,10.1073/pnas.1000097107,"Composition, variability, and temporal stability of the intestinal microbiota of the elderly",conservation genomics,microbiome and aging,B,16,B,1,0
+refs-14,18,10.1073/pnas.1820006116,"scMerge leverages factor analysis, stable expression, and pseudoreplication to merge multiple single-cell RNA-seq datasets",human longevity genetics,single-cell data integration,B,17,B,1,0
+refs-15,2,10.1038/nmeth.4402,Reversed graph embedding resolves complex single-cell trajectories,chromatin accessibility data analysis,single-cell trajectory inference,B,18,B,1,0
+refs-42,12,10.1016/j.cub.2016.02.062,Genomic Flatlining in the Endangered Island Fox,multiple sequence alignment,conservation genomics,B,19,B,1,0
+refs-15,8,10.1038/s41467-019-09670-4,"Single-cell trajectories reconstruction, exploration and mapping of omics data with STREAM",single-cell trajectory inference,spatial transcriptomics,A,20,A,1,0
+refs-08,5,10.1016/j.celrep.2023.112902,Individual cell types in C. elegans age differently and activate distinct cell-protective responses,single-cell atlases of aging,plant genomics databases,A,21,N,0,0
+refs-06,2,10.1007/bf02185763,The heritability of human longevity: A population-based study of 2872 Danish twin pairs born 1870–1900,human longevity genetics,frailty indices in aging,A,22,A,1,0
+refs-46,12,10.1186/gb-2012-13-10-r87,methylKit: a comprehensive R package for the analysis of genome-wide DNA methylation profiles,DNA methylation data analysis,genome browsers,A,23,A,1,0
+refs-37,19,10.1002/rcm.1196,PEAKS: powerful software for peptide de novo sequencing by tandem mass spectrometry,mass spectrometry proteomics software,spatial transcriptomics,A,24,A,1,0
+refs-49,10,10.1093/bioinformatics/btw076,"SplAdder : identification, quantification and testing of alternative splicing events from RNA-Seq data",age-related clonal hematopoiesis,alternative splicing analysis,B,25,B,1,0
+refs-42,6,10.1038/s41559-023-02165-y,Species-wide genomics of kākāpō provides tools to accelerate recovery,conservation genomics,variant calling software,A,26,A,1,0
+refs-01,12,10.1038/s43587-022-00248-2,A computational solution for bolstering reliability of epigenetic clocks: implications for clinical trials and longitudinal tracking,human epigenetic clocks,gene ontology and annotations,A,27,A,1,0
+refs-03,6,10.1038/s41586-023-06802-1,Organ aging signatures in the plasma proteome track health and disease,proteomic aging clocks,protein disorder prediction,A,28,A,1,0
+refs-38,5,10.1093/bioinformatics/btp543,Integrative clustering of multiple genomic data types using a joint latent variable model with application to breast and lung cancer subtype analysis,protein structure databases,multiomics data integration,B,29,B,1,0
+refs-50,13,10.1093/bioinformatics/bts167,Bpipe: a tool for running and managing bioinformatics pipelines,multiomics data integration,reproducible computational biology workflows,B,30,B,1,0
+refs-13,18,10.1016/j.cels.2018.11.005,Scrublet: Computational Identification of Cell Doublets in Single-Cell Transcriptomic Data,single-cell RNA sequencing analysis,computational pathway analysis,A,31,A,1,0
+refs-26,9,10.1038/s41588-021-00870-7,Computationally efficient whole-genome regression for quantitative and binary traits,cryo-EM image reconstruction,genome-wide association analysis,B,32,B,1,0
+refs-32,11,10.1093/nar/gkae1087,CATH v4.4: major expansion of CATH by experimental and predicted structural data,human telomeres and aging,protein structure databases,B,33,B,1,0
+refs-10,5,10.1182/blood-2015-03-631747,Clonal hematopoiesis of indeterminate potential and its distinction from myelodysplastic syndromes,single-cell data integration,age-related clonal hematopoiesis,B,34,B,1,0
+refs-05,8,10.1038/s41467-019-13163-9,Brain age prediction using deep learning uncovers associated sequence variants,brain age and MRI,computational protein structure prediction,A,35,A,1,0
+refs-33,1,10.1016/0022-2836(89)90084-3,Protein structure alignment,mass spectrometry proteomics software,structural alignment of proteins,B,36,B,1,0
+refs-45,11,10.1093/nar/gkg599,Vienna RNA secondary structure server,frailty indices in aging,computational RNA secondary structure,B,37,B,1,0
+refs-04,12,10.1093/ageing/afw039,Development and validation of an electronic frailty index using routine primary care electronic health record data,frailty indices in aging,three-dimensional genome analysis,A,38,A,1,0
+refs-34,12,10.1038/s41592-021-01117-3,Critical assessment of protein intrinsic disorder prediction,protein disorder prediction,metabolomics data analysis,A,39,A,1,0
+refs-21,3,10.1093/bioinformatics/btm404,Clustal W and Clustal X version 2.0,multiple sequence alignment,computational RNA secondary structure,A,40,A,1,0
+refs-36,8,10.1038/s41598-017-19120-0,Missing Value Imputation Approach for Mass Spectrometry-based Metabolomics Data,metabolomics data analysis,population genetics software,A,41,A,1,0
+refs-22,3,10.1093/bioinformatics/btp324,Fast and accurate short read alignment with Burrows–Wheeler transform,read mapping software,structural alignment of proteins,A,42,A,1,0
+refs-03,15,10.1172/jci.insight.197304,Biological organ ages associate with risk of chronic diseases in a community-based population,gene expression normalization,proteomic aging clocks,B,43,N,0,0
+refs-25,10,10.1093/nar/gkab853,VannoPortal: multiscale functional annotation of human genetic variants for interrogating molecular mechanism of traits and diseases,mass spectrometry proteomics software,human genetic variant annotation,B,44,B,1,0
+refs-40,1,10.1101/gr.1239303,Cytoscape: A Software Environment for Integrated Models of Biomolecular Interaction Networks,single-cell atlases of aging,biological network visualization,B,45,B,1,0
+refs-18,11,10.1186/1471-2105-14-7,GSVA: gene set variation analysis for microarray and RNA-Seq data,gene set enrichment analysis,human reference genomes,A,46,A,1,0
+refs-35,19,10.1038/s41586-020-2833-4,Atomic-resolution protein structure determination by cryo-EM,cryo-EM image reconstruction,spatial transcriptomics,A,47,A,1,0
+refs-27,17,10.1038/s41591-020-0800-0,Polygenic and clinical risk scores and their impact on age at onset and prediction of cardiometabolic diseases and common cancers,read mapping software,polygenic risk scores,B,48,B,1,0
+refs-07,1,10.1038/s42255-021-00348-0,Gut microbiome pattern reflects healthy ageing and predicts survival in humans,microbiome and aging,spatial transcriptomics,A,49,A,1,0
+refs-02,12,10.1093/gerona/glq223,Longitudinal versus Cross-sectional Evaluations of Leukocyte Telomere Length Dynamics: Age-Dependent Telomere Shortening is the Rule,plant genomics databases,human telomeres and aging,B,50,B,1,0
+refs-06,11,10.1093/hmg/ddu139,Genome-wide association meta-analysis of human longevity identifies a novel locus conferring survival beyond 90 years of age,mass spectrometry proteomics software,human longevity genetics,B,51,B,1,0
+refs-30,1,10.1038/ng2088,A new multipoint method for genome-wide association studies by imputation of genotypes,RNA-seq differential expression,human genome imputation,B,52,B,1,0
+refs-12,2,10.1186/gb-2010-11-10-r106,Differential expression analysis for sequence count data,phylogenetic tree inference software,RNA-seq differential expression,B,53,B,1,0
+refs-39,7,10.1093/nar/gks461,Camera: a competitive gene set test accounting for inter-gene correlation,computational pathway analysis,spatial transcriptomics,A,54,A,1,0
+refs-08,16,10.1016/j.cell.2020.01.009,Single-Cell Transcriptomic Atlas of Primate Ovarian Aging,spatial transcriptomics,single-cell atlases of aging,B,55,B,1,0
+refs-23,9,10.1101/gr.170720.113,Efficient de novo assembly of highly heterozygous genomes from whole-genome shotgun short reads,microbiome and aging,genome assembly algorithms,B,56,B,1,0
+refs-29,19,10.1038/s41586-023-06457-y,The complete sequence of a human Y chromosome,DNA methylation data analysis,human reference genomes,B,57,B,1,0
+refs-21,20,10.1093/bib/bbv099,Multiple sequence alignment modeling: methods and applications,biological network visualization,multiple sequence alignment,B,58,B,1,0
+refs-17,1,10.1126/science.aaf2403,Visualization and analysis of gene expression in tissue sections by spatial transcriptomics,spatial transcriptomics,frailty indices in aging,A,59,A,1,0
+refs-40,20,10.1093/nargab/lqad053,"Arena3Dweb: interactive 3D visualization of multilayered networks supporting multiple directional information channels, clustering analysis and application integration",biological network visualization,metabolomics data analysis,A,60,A,1,0
+refs-45,14,10.1186/1471-2105-11-129,RNAstructure: software for RNA secondary structure prediction and analysis,computational RNA secondary structure,reproducible computational biology workflows,A,61,A,1,0
+refs-01,2,10.1016/j.molcel.2012.10.016,Genome-wide Methylation Profiles Reveal Quantitative Views of Human Aging Rates,single-cell data integration,human epigenetic clocks,B,62,B,1,0
+refs-41,8,10.1093/bioinformatics/btg180,MrBayes 3: Bayesian phylogenetic inference under mixed models,spatial transcriptomics,phylogenetic tree inference software,B,63,B,1,0
+refs-50,7,10.1016/j.cels.2018.03.014,Practical Computational Reproducibility in the Life Sciences,reproducible computational biology workflows,gene expression normalization,A,64,A,1,0
+refs-16,20,10.1038/s42256-022-00534-z,scBERT as a large-scale pretrained deep language model for cell type annotation of single-cell RNA-seq data,DNA methylation data analysis,cell type annotation algorithms,B,65,B,1,0
+refs-09,5,10.1056/nejm199406233302501,Exercise Training and Nutritional Supplementation for Physical Frailty in Very Elderly People,gene ontology and annotations,aging and physical activity,B,66,B,1,0
+refs-47,7,10.1038/s41467-020-18035-1,ATAC-seq footprinting unravels kinetics of transcription factor binding during zygotic genome activation,chromatin accessibility data analysis,gene expression normalization,A,67,A,1,0
+refs-29,7,10.1038/s41586-020-2547-7,Telomere-to-telomere assembly of a complete human X chromosome,human reference genomes,gene ontology and annotations,A,68,A,1,0
+refs-18,6,10.1093/bioinformatics/btm051,Analyzing gene expression data in terms of gene sets: methodological issues,human reference genomes,gene set enrichment analysis,B,69,B,1,0
+refs-30,5,10.1038/ng.2354,Fast and accurate genotype imputation in genome-wide association studies through pre-phasing,human genome imputation,cryo-EM image reconstruction,A,70,A,1,0
+refs-28,3,10.1101/gr.094052.109,Fast model-based estimation of ancestry in unrelated individuals,human telomeres and aging,population genetics software,B,71,B,1,0
+refs-33,8,10.1107/s0907444904026460,"Secondary-structure matching (SSM), a new tool for fast protein structure alignment in three dimensions",structural alignment of proteins,human reference genomes,A,72,A,1,0
+refs-12,6,10.1093/nar/gks042,Differential expression analysis of multifactor RNA-Seq experiments with respect to biological variation,RNA-seq differential expression,metabolomics data analysis,A,73,A,1,0
+refs-31,17,10.1093/nar/gkm251,LOMETS: A local meta-threading-server for protein structure prediction,protein structure databases,computational protein structure prediction,B,74,B,1,0
+refs-47,11,10.1038/s41592-021-01282-5,Single-cell chromatin state analysis with Signac,human longevity genetics,chromatin accessibility data analysis,B,75,B,1,0
+refs-09,2,10.1136/bmj-2021-068788,Multicomponent intervention to prevent mobility disability in frail older adults: randomised controlled trial (SPRINTT project),aging and physical activity,gene expression normalization,A,76,N,0,0
+refs-11,20,10.2144/000114090,The choice of reference gene affects statistical efficiency in quantitative PCR data analysis,age-related clonal hematopoiesis,gene expression normalization,B,77,B,1,0
+refs-38,10,10.1038/s41592-020-01050-x,Joint probabilistic modeling of single-cell multi-omic data with totalVI,multiomics data integration,comparative genomics and orthology,A,78,A,1,0
+refs-10,12,10.1126/science.aay9333,The evolutionary dynamics and fitness landscape of clonal hematopoiesis,age-related clonal hematopoiesis,computational pathway analysis,A,79,A,1,0
+refs-16,2,10.1038/nmeth.4644,scmap: projection of single-cell RNA-seq data across data sets,cell type annotation algorithms,population genetics software,A,80,A,1,0
+refs-48,7,10.1038/nature23001,Cell-cycle dynamics of chromosomal organization at single-cell resolution,plant genomics databases,three-dimensional genome analysis,B,81,B,1,0
+refs-44,5,10.1186/1471-2105-9-518,Algorithm of OMA for large-scale orthology inference,comparative genomics and orthology,plant genomics databases,A,82,A,1,0
+refs-19,4,10.1093/nar/gky1055,The Gene Ontology Resource: 20 years and still GOing strong,cryo-EM image reconstruction,gene ontology and annotations,B,83,B,1,0
+refs-05,9,10.1016/j.neuroimage.2016.11.005,Predicting brain-age from multimodal imaging data captures cognitive impairment,human epigenetic clocks,brain age and MRI,B,84,B,1,0
+refs-28,4,10.1016/j.ajhg.2013.06.020,RFMix: A Discriminative Modeling Approach for Rapid and Robust Local-Ancestry Inference,population genetics software,cryo-EM image reconstruction,A,85,A,1,0
+refs-37,3,10.1038/nmeth.4256,MSFragger: ultrafast and comprehensive peptide identification in mass spectrometry–based proteomics,microbiome and aging,mass spectrometry proteomics software,B,86,B,1,0
+refs-13,17,10.1016/j.cels.2019.03.003,DoubletFinder: Doublet Detection in Single-Cell RNA Sequencing Data Using Artificial Nearest Neighbors,computational pathway analysis,single-cell RNA sequencing analysis,B,87,B,1,0
+refs-17,2,10.1126/science.aaw1219,Slide-seq: A scalable technology for measuring genome-wide expression at high spatial resolution,comparative genomics and orthology,spatial transcriptomics,B,88,B,1,0
+refs-36,15,10.1038/s41592-019-0344-8,SIRIUS 4: a rapid tool for turning tandem mass spectra into metabolite structure information,mass spectrometry proteomics software,metabolomics data analysis,B,89,B,1,0
+refs-46,4,10.1186/gb-2012-13-6-r44,SWAN: Subset-quantile Within Array Normalization for Illumina Infinium HumanMethylation450 BeadChips,human telomeres and aging,DNA methylation data analysis,B,90,B,1,0
+refs-27,15,10.1093/bioinformatics/btaa1029,"LDpred2: better, faster, stronger",polygenic risk scores,chromatin accessibility data analysis,A,91,A,1,0
+refs-14,10,10.1038/s41592-019-0466-z,Joint analysis of heterogeneous single-cell RNA-seq dataset collections,single-cell data integration,alternative splicing analysis,A,92,A,1,0
+refs-39,8,10.1093/bioinformatics/btq401,ROAST: rotation gene set tests for complex microarray experiments,structural alignment of proteins,computational pathway analysis,B,93,B,1,0
+refs-44,20,10.1093/nar/28.1.33,The COG database: a tool for genome-scale analysis of protein functions and evolution,single-cell data integration,comparative genomics and orthology,B,94,B,1,0
+refs-26,19,10.1038/s41588-019-0481-0,A global overview of pleiotropy and genetic architecture in complex traits,genome-wide association analysis,human telomeres and aging,A,95,N,0,0
+refs-49,3,10.1038/s41588-017-0004-9,Annotation-free quantification of RNA splicing using LeafCutter,alternative splicing analysis,aging and physical activity,A,96,A,1,0
+refs-22,10,10.1038/s41587-019-0201-4,Graph-based genome alignment and genotyping with HISAT2 and HISAT-genotype,population genetics software,read mapping software,B,97,B,1,0
+refs-31,13,10.1038/nprot.2012.085,Template-based protein structure modeling using the RaptorX web server,computational protein structure prediction,comparative genomics and orthology,A,98,A,1,0
+refs-20,15,10.1093/bioinformatics/btx144,SynMap2 and SynMap3D: web-based whole-genome synteny browsers,genome browsers,conservation genomics,A,99,A,1,0
+refs-11,10,10.1038/nmeth.4263,SCnorm: robust normalization of single-cell RNA-seq data,gene expression normalization,multiomics data integration,A,100,A,1,0
