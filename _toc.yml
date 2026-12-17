@@ -63,3 +63,5 @@ parts:
       title: Transcriptomics-based longevity drug discovery (2025)
     - file: projects/2025/network/report
     - file: projects/2025/tgbot/report
+  - file: projects/2026/llm-audit/report
+    title: Can we trust an AI-generated reading list in computational biology? (2026)

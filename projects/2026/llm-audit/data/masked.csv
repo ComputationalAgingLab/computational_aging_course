@@ -1,0 +1,101 @@
+id,title,A,B
+1,Association of Telomere Length With Risk of Disease and Mortality,human telomeres and aging,computational protein structure prediction
+2,Standard laboratory tests to identify older adults at increased risk of death,single-cell atlases of aging,frailty indices in aging
+3,phangorn: phylogenetic analysis in R,phylogenetic tree inference software,single-cell data integration
+4,GRIDSS: sensitive and specific genomic rearrangement detection using positional de Bruijn graph assembly,human reference genomes,variant calling software
+5,A general framework for estimating the relative pathogenicity of human genetic variants,human genetic variant annotation,single-cell RNA sequencing analysis
+6,MaizeGDB 2018: the maize multi-genome genetics and genomics database,plant genomics databases,single-cell trajectory inference
+7,Protein Data Bank Japan: Computational Resources for Analysis of Protein Structures,protein structure databases,computational RNA secondary structure
+8,CuGenDBv2: an updated database for cucurbit genomics,frailty indices in aging,plant genomics databases
+9,The DISOPRED server for the prediction of protein disorder,DNA methylation data analysis,protein disorder prediction
+10,FREALIGN: High-resolution refinement of single particle structures,spatial transcriptomics,cryo-EM image reconstruction
+11,"A statistical framework for SNP calling, mutation discovery, association mapping and population genetical parameter estimation from sequencing data",variant calling software,protein structure databases
+12,JBrowse: A next-generation genome browser,biological network visualization,genome browsers
+13,An Eulerian path approach to DNA fragment assembly,genome assembly algorithms,comparative genomics and orthology
+14,Understanding how and why the Gene Ontology and its annotations evolve: the GO within UniProt,gene ontology and annotations,computational pathway analysis
+15,Topological domains in mammalian genomes identified by analysis of chromatin interactions,three-dimensional genome analysis,brain age and MRI
+16,"Composition, variability, and temporal stability of the intestinal microbiota of the elderly",conservation genomics,microbiome and aging
+17,"scMerge leverages factor analysis, stable expression, and pseudoreplication to merge multiple single-cell RNA-seq datasets",human longevity genetics,single-cell data integration
+18,Reversed graph embedding resolves complex single-cell trajectories,chromatin accessibility data analysis,single-cell trajectory inference
+19,Genomic Flatlining in the Endangered Island Fox,multiple sequence alignment,conservation genomics
+20,"Single-cell trajectories reconstruction, exploration and mapping of omics data with STREAM",single-cell trajectory inference,spatial transcriptomics
+21,Individual cell types in C. elegans age differently and activate distinct cell-protective responses,single-cell atlases of aging,plant genomics databases
+22,The heritability of human longevity: A population-based study of 2872 Danish twin pairs born 1870–1900,human longevity genetics,frailty indices in aging
+23,methylKit: a comprehensive R package for the analysis of genome-wide DNA methylation profiles,DNA methylation data analysis,genome browsers
+24,PEAKS: powerful software for peptide de novo sequencing by tandem mass spectrometry,mass spectrometry proteomics software,spatial transcriptomics
+25,"SplAdder : identification, quantification and testing of alternative splicing events from RNA-Seq data",age-related clonal hematopoiesis,alternative splicing analysis
+26,Species-wide genomics of kākāpō provides tools to accelerate recovery,conservation genomics,variant calling software
+27,A computational solution for bolstering reliability of epigenetic clocks: implications for clinical trials and longitudinal tracking,human epigenetic clocks,gene ontology and annotations
+28,Organ aging signatures in the plasma proteome track health and disease,proteomic aging clocks,protein disorder prediction
+29,Integrative clustering of multiple genomic data types using a joint latent variable model with application to breast and lung cancer subtype analysis,protein structure databases,multiomics data integration
+30,Bpipe: a tool for running and managing bioinformatics pipelines,multiomics data integration,reproducible computational biology workflows
+31,Scrublet: Computational Identification of Cell Doublets in Single-Cell Transcriptomic Data,single-cell RNA sequencing analysis,computational pathway analysis
+32,Computationally efficient whole-genome regression for quantitative and binary traits,cryo-EM image reconstruction,genome-wide association analysis
+33,CATH v4.4: major expansion of CATH by experimental and predicted structural data,human telomeres and aging,protein structure databases
+34,Clonal hematopoiesis of indeterminate potential and its distinction from myelodysplastic syndromes,single-cell data integration,age-related clonal hematopoiesis
+35,Brain age prediction using deep learning uncovers associated sequence variants,brain age and MRI,computational protein structure prediction
+36,Protein structure alignment,mass spectrometry proteomics software,structural alignment of proteins
+37,Vienna RNA secondary structure server,frailty indices in aging,computational RNA secondary structure
+38,Development and validation of an electronic frailty index using routine primary care electronic health record data,frailty indices in aging,three-dimensional genome analysis
+39,Critical assessment of protein intrinsic disorder prediction,protein disorder prediction,metabolomics data analysis
+40,Clustal W and Clustal X version 2.0,multiple sequence alignment,computational RNA secondary structure
+41,Missing Value Imputation Approach for Mass Spectrometry-based Metabolomics Data,metabolomics data analysis,population genetics software
+42,Fast and accurate short read alignment with Burrows–Wheeler transform,read mapping software,structural alignment of proteins
+43,Biological organ ages associate with risk of chronic diseases in a community-based population,gene expression normalization,proteomic aging clocks
+44,VannoPortal: multiscale functional annotation of human genetic variants for interrogating molecular mechanism of traits and diseases,mass spectrometry proteomics software,human genetic variant annotation
+45,Cytoscape: A Software Environment for Integrated Models of Biomolecular Interaction Networks,single-cell atlases of aging,biological network visualization
+46,GSVA: gene set variation analysis for microarray and RNA-Seq data,gene set enrichment analysis,human reference genomes
+47,Atomic-resolution protein structure determination by cryo-EM,cryo-EM image reconstruction,spatial transcriptomics
+48,Polygenic and clinical risk scores and their impact on age at onset and prediction of cardiometabolic diseases and common cancers,read mapping software,polygenic risk scores
+49,Gut microbiome pattern reflects healthy ageing and predicts survival in humans,microbiome and aging,spatial transcriptomics
+50,Longitudinal versus Cross-sectional Evaluations of Leukocyte Telomere Length Dynamics: Age-Dependent Telomere Shortening is the Rule,plant genomics databases,human telomeres and aging
+51,Genome-wide association meta-analysis of human longevity identifies a novel locus conferring survival beyond 90 years of age,mass spectrometry proteomics software,human longevity genetics
+52,A new multipoint method for genome-wide association studies by imputation of genotypes,RNA-seq differential expression,human genome imputation
+53,Differential expression analysis for sequence count data,phylogenetic tree inference software,RNA-seq differential expression
+54,Camera: a competitive gene set test accounting for inter-gene correlation,computational pathway analysis,spatial transcriptomics
+55,Single-Cell Transcriptomic Atlas of Primate Ovarian Aging,spatial transcriptomics,single-cell atlases of aging
+56,Efficient de novo assembly of highly heterozygous genomes from whole-genome shotgun short reads,microbiome and aging,genome assembly algorithms
+57,The complete sequence of a human Y chromosome,DNA methylation data analysis,human reference genomes
+58,Multiple sequence alignment modeling: methods and applications,biological network visualization,multiple sequence alignment
+59,Visualization and analysis of gene expression in tissue sections by spatial transcriptomics,spatial transcriptomics,frailty indices in aging
+60,"Arena3Dweb: interactive 3D visualization of multilayered networks supporting multiple directional information channels, clustering analysis and application integration",biological network visualization,metabolomics data analysis
+61,RNAstructure: software for RNA secondary structure prediction and analysis,computational RNA secondary structure,reproducible computational biology workflows
+62,Genome-wide Methylation Profiles Reveal Quantitative Views of Human Aging Rates,single-cell data integration,human epigenetic clocks
+63,MrBayes 3: Bayesian phylogenetic inference under mixed models,spatial transcriptomics,phylogenetic tree inference software
+64,Practical Computational Reproducibility in the Life Sciences,reproducible computational biology workflows,gene expression normalization
+65,scBERT as a large-scale pretrained deep language model for cell type annotation of single-cell RNA-seq data,DNA methylation data analysis,cell type annotation algorithms
+66,Exercise Training and Nutritional Supplementation for Physical Frailty in Very Elderly People,gene ontology and annotations,aging and physical activity
+67,ATAC-seq footprinting unravels kinetics of transcription factor binding during zygotic genome activation,chromatin accessibility data analysis,gene expression normalization
+68,Telomere-to-telomere assembly of a complete human X chromosome,human reference genomes,gene ontology and annotations
+69,Analyzing gene expression data in terms of gene sets: methodological issues,human reference genomes,gene set enrichment analysis
+70,Fast and accurate genotype imputation in genome-wide association studies through pre-phasing,human genome imputation,cryo-EM image reconstruction
+71,Fast model-based estimation of ancestry in unrelated individuals,human telomeres and aging,population genetics software
+72,"Secondary-structure matching (SSM), a new tool for fast protein structure alignment in three dimensions",structural alignment of proteins,human reference genomes
+73,Differential expression analysis of multifactor RNA-Seq experiments with respect to biological variation,RNA-seq differential expression,metabolomics data analysis
+74,LOMETS: A local meta-threading-server for protein structure prediction,protein structure databases,computational protein structure prediction
+75,Single-cell chromatin state analysis with Signac,human longevity genetics,chromatin accessibility data analysis
+76,Multicomponent intervention to prevent mobility disability in frail older adults: randomised controlled trial (SPRINTT project),aging and physical activity,gene expression normalization
+77,The choice of reference gene affects statistical efficiency in quantitative PCR data analysis,age-related clonal hematopoiesis,gene expression normalization
+78,Joint probabilistic modeling of single-cell multi-omic data with totalVI,multiomics data integration,comparative genomics and orthology
+79,The evolutionary dynamics and fitness landscape of clonal hematopoiesis,age-related clonal hematopoiesis,computational pathway analysis
+80,scmap: projection of single-cell RNA-seq data across data sets,cell type annotation algorithms,population genetics software
+81,Cell-cycle dynamics of chromosomal organization at single-cell resolution,plant genomics databases,three-dimensional genome analysis
+82,Algorithm of OMA for large-scale orthology inference,comparative genomics and orthology,plant genomics databases
+83,The Gene Ontology Resource: 20 years and still GOing strong,cryo-EM image reconstruction,gene ontology and annotations
+84,Predicting brain-age from multimodal imaging data captures cognitive impairment,human epigenetic clocks,brain age and MRI
+85,RFMix: A Discriminative Modeling Approach for Rapid and Robust Local-Ancestry Inference,population genetics software,cryo-EM image reconstruction
+86,MSFragger: ultrafast and comprehensive peptide identification in mass spectrometry–based proteomics,microbiome and aging,mass spectrometry proteomics software
+87,DoubletFinder: Doublet Detection in Single-Cell RNA Sequencing Data Using Artificial Nearest Neighbors,computational pathway analysis,single-cell RNA sequencing analysis
+88,Slide-seq: A scalable technology for measuring genome-wide expression at high spatial resolution,comparative genomics and orthology,spatial transcriptomics
+89,SIRIUS 4: a rapid tool for turning tandem mass spectra into metabolite structure information,mass spectrometry proteomics software,metabolomics data analysis
+90,SWAN: Subset-quantile Within Array Normalization for Illumina Infinium HumanMethylation450 BeadChips,human telomeres and aging,DNA methylation data analysis
+91,"LDpred2: better, faster, stronger",polygenic risk scores,chromatin accessibility data analysis
+92,Joint analysis of heterogeneous single-cell RNA-seq dataset collections,single-cell data integration,alternative splicing analysis
+93,ROAST: rotation gene set tests for complex microarray experiments,structural alignment of proteins,computational pathway analysis
+94,The COG database: a tool for genome-scale analysis of protein functions and evolution,single-cell data integration,comparative genomics and orthology
+95,A global overview of pleiotropy and genetic architecture in complex traits,genome-wide association analysis,human telomeres and aging
+96,Annotation-free quantification of RNA splicing using LeafCutter,alternative splicing analysis,aging and physical activity
+97,Graph-based genome alignment and genotyping with HISAT2 and HISAT-genotype,population genetics software,read mapping software
+98,Template-based protein structure modeling using the RaptorX web server,computational protein structure prediction,comparative genomics and orthology
+99,SynMap2 and SynMap3D: web-based whole-genome synteny browsers,genome browsers,conservation genomics
+100,SCnorm: robust normalization of single-cell RNA-seq data,gene expression normalization,multiomics data integration
