@@ -77,7 +77,7 @@ The {download}`figure notebook <figures.ipynb>` reproduces the model illustratio
 
 ## Credits
 
-[Darya Kolyaskina](https://github.com/Dashhha20Voyt), Computational Biology of Aging course project. Course TA for this project: Dmitrii Kriukov. OpenAI Codex assisted with the analysis code, figures and preparation of the report.
+[Darya Kolyaskina](https://github.com/Dashhha20Voyt), Computational Biology of Aging course project. Course TA for this project: Dmitrii Kriukov.
 
 ## References
 
