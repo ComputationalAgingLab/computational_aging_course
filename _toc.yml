@@ -63,3 +63,6 @@ parts:
       title: Transcriptomics-based longevity drug discovery (2025)
     - file: projects/2025/network/report
     - file: projects/2025/tgbot/report
+  - file: projects/2026
+    sections:
+    - file: projects/2026/gompertz/report
