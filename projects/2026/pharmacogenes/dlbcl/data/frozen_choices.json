@@ -1,0 +1,80 @@
+{
+  "bootstrap": {
+    "paired": true,
+    "percentiles": [
+      2.5,
+      97.5
+    ],
+    "repeats": 10000,
+    "seed": 42,
+    "unit": "patient"
+  },
+  "clinical": [
+    "age10",
+    "male",
+    "advanced",
+    "ecog2",
+    "log2_ldh",
+    "extra2"
+  ],
+  "clinical_penalty": 0,
+  "comparisons": [
+    "vs clinical",
+    "panel vs ALL within method",
+    "Coxnet vs PCA within panel"
+  ],
+  "coxnet": {
+    "ALL": {
+      "fraction": 0.273649285406,
+      "rho": 0.611059387458
+    },
+    "DOX": {
+      "fraction": 0.95,
+      "rho": 0.5
+    },
+    "GSH": {
+      "fraction": 0.393947608851,
+      "rho": 0.686134344961
+    },
+    "OXPHOS": {
+      "fraction": 0.11402746573,
+      "rho": 0.102511017953
+    },
+    "RTX": {
+      "fraction": 0.402179901052,
+      "rho": 0.610947759982
+    }
+  },
+  "cv_folds": 5,
+  "cv_metric": "mean of fold C",
+  "endpoint": "overall survival",
+  "exploratory_panel": "RTX",
+  "higher_is_worse": true,
+  "metric": "Harrell C",
+  "models": [
+    "Clinical",
+    "PCA_ALL",
+    "PCA_DOX",
+    "PCA_GSH",
+    "PCA_OXPHOS",
+    "PCA_RTX",
+    "Coxnet_ALL",
+    "Coxnet_DOX",
+    "Coxnet_GSH",
+    "Coxnet_OXPHOS",
+    "Coxnet_RTX"
+  ],
+  "panels_sha256": "68069846446655e966549f2de5c52a5d03f115b6548189e072c49bd0a32a23f0",
+  "pca_components": {
+    "ALL": 1,
+    "DOX": 1,
+    "GSH": 1,
+    "OXPHOS": 1,
+    "RTX": 1
+  },
+  "primary_drug_panel": "DOX",
+  "reference": "Clinical",
+  "split_sha256": "26ab0dddc8cb8ffb939fbf597fc85e3e674a2c5cce68eaa37f237e3ec6f4b4a3",
+  "trials_per_panel": 30,
+  "tuning_seed": 42
+}
