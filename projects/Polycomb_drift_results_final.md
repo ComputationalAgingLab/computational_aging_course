@@ -2,6 +2,9 @@
 
 Computational Biology of Aging, Skoltech, 2026
 
+Project presented by Oxana Gritsenko, Nadezhda Kuzovkina, Maryna Matsiushenka
+The pictures are not included due to file size limitations. The corresponding figures are available in the presentation.
+
 With age, a group of CpGs gains methylation, and these CpGs are mostly targets of Polycomb repressive complex 2 (PRC2) in embryonic stem cells. The project asks what drives this gain. The report has three parts:
 
 - **Blood.** Is the age signal at PRC2 targets a shift in the mean, a growth of variance between people, or both, and can a simple stochastic drift model reproduce it?
@@ -453,6 +456,7 @@ epiTOC1 nearly doubles at day 20 (0.099 vs 0.053 in D0; n = 2), stays raised in 
 
 ## References
 
+- Polycomb drift presentation, Oxana Gritsenko,  Nadezhda Kuzovkina, Maryna Matsiushenka
 - Camacho O, et al. Convergence of aging- and rejuvenation-related epigenetic alterations on PRC2 targets. bioRxiv 2026. doi:10.1101/2023.06.08.544045
 - Chen YA, et al. Epigenetics 2013;8:203–209. doi:10.4161/epi.23470
 - Du P, et al. BMC Bioinformatics 2010;11:587. doi:10.1186/1471-2105-11-587
