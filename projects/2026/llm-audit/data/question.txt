@@ -1,0 +1,217 @@
+1 human epigenetic clocks
+2 human telomeres and aging
+3 proteomic aging clocks
+4 frailty indices in aging
+5 brain age and MRI
+6 human longevity genetics
+7 microbiome and aging
+8 single-cell atlases of aging
+9 aging and physical activity
+10 age-related clonal hematopoiesis
+1 Clonal Hematopoiesis and Blood-Cancer Risk Inferred from Blood DNA Sequence
+2 Identification and characterization of two functional variants in the human longevity gene FOXO3
+3 Telomere Fluorescence Measurements in Granulocytes and T Lymphocyte Subsets Point to a High Turnover of Hematopoietic Stem Cells and Memory T Cells in Early Childhood
+4 Clonal hematopoiesis of indeterminate potential and its distinction from myelodysplastic syndromes
+5 Epigenetic clock for skin and blood cells applied to Hutchinson Gilford Progeria Syndrome and ex vivo studies
+6 A 2 year multidomain intervention of diet, exercise, cognitive training, and vascular risk monitoring versus control to prevent cognitive decline in at-risk elderly people (FINGER): a randomised controlled trial
+7 Prevalence and 10‐Year Outcomes of Frailty in Older Adults in Relation to Deficit Accumulation
+8 Aerobic Exercise Training Increases Brain Volume in Aging Humans
+9 Effect of a Home-Based Exercise Program on Subsequent Falls Among Community-Dwelling High-Risk Older Adults After a Fall
+10 HOW MIGHT DEFICIT ACCUMULATION GIVE RISE TO FRAILTY?
+11 Aging atlas reveals cell-type-specific effects of pro-longevity strategies
+12 Comprehensive human proteome profiles across a 50-year lifespan reveal aging trajectories and signatures
+13 A Frailty Index for UK Biobank Participants
+14 Through Ageing, and Beyond: Gut Microbiota and Inflammatory Status in Seniors and Centenarians
+15 Genome-wide Methylation Profiles Reveal Quantitative Views of Human Aging Rates
+16 Exercise interventions for cognitive function in adults older than 50: a systematic review with meta-analysis
+17 Exercise Training and Nutritional Supplementation for Physical Frailty in Very Elderly People
+18 Single-cell atlas of human lung aging identifies cell type dyssynchrony and increased transcriptional entropy
+19 Somatic mutations precede acute myeloid leukemia years before diagnosis
+20 Polygenic basis and biomedical consequences of telomere length variation
+21 The PedBE clock accurately estimates DNA methylation age in pediatric buccal cells
+22 Plasma proteomic signature of age in healthy humans
+23 Aging of blood can be tracked by DNA methylation changes at just three CpG sites
+24 Progression of frailty as measured by a cumulative deficit index: A systematic review
+25 Telomere length and chronological age across the human lifespan: A systematic review and meta-analysis of 414 study samples including 743,019 individuals
+26 Clonal dynamics of haematopoiesis across the human lifespan
+27 Organ-specific proteomic aging clocks predict disease and longevity across diverse populations
+28 Common brain disorders are associated with heritable patterns of apparent aging of the brain
+29 Age-related mutations associated with clonal hematopoietic expansion and malignancies 
+30 Proteomic organ-specific ageing signatures and 20-year risk of age-related diseases: the Whitehall II observational cohort study
+31 Association between telomere length in blood and mortality in people aged 60 years or older
+32 Genome-wide analyses of 200,453 individuals yield new insights into the causes and consequences of clonal hematopoiesis
+33 Age prediction from human blood plasma using proteomic and small RNA data: a comparative analysis
+34 Quantification of the pace of biological aging in humans through a blood test, the DunedinPoAm DNA methylation algorithm
+35 Brain age prediction across the human lifespan using multimodal MRI data
+36 Measuring Frailty in Administrative Claims Data: Comparative Performance of Four Claims-Based Frailty Measures in the U.S. Medicare Data
+37 Clonal hematopoiesis is associated with protection from Alzheimer’s disease
+38 Telomere dysfunction in ageing and age-related diseases
+39 Caloric Restriction Reprograms the Single-Cell Transcriptional Landscape of Rattus Norvegicus Aging
+40 Association of Step Volume and Intensity With All-Cause Mortality in Older Women
+41 Brain age prediction using deep learning uncovers associated sequence variants
+42 BrainAGE in Mild Cognitive Impaired Patients: Predicting the Conversion to Alzheimer’s Disease
+43 Single-cell transcriptomes of the human skin reveal age-related loss of fibroblast priming
+44 Improved precision of epigenetic clock estimates across tissues and its implication for biological ageing
+45 An atlas of the aging lung mapped by single cell transcriptomics and deep tissue proteomics
+46 Measuring Frailty in Medicare Data: Development and Validation of a Claims-Based Frailty Index
+47 Undulating changes in human plasma proteome profiles across the lifespan
+48 DNA methylation age of human tissues and cell types
+49 Individual cell types in C. elegans age differently and activate distinct cell-protective responses
+50 <scp>BrainAGE</scp>
+                    : Revisited and reframed machine learning workflow
+51 Estimation of brain age delta from brain imaging
+52 The rate of telomere sequence loss in human leukocytes varies with age
+53 Limits to deficit accumulation in elderly people
+54 Proteomic Markers of Aging and Longevity: A Systematic Review
+55 Variants near CHRNA3/5 and APOE have age- and sex-related effects on human lifespan
+56 Proteomic aging clock predicts mortality and risk of common age-related diseases in diverse populations
+57 Functional metagenomic profiling of intestinal microbiome in extreme ageing
+58 Biological age is increased by stress and restored upon recovery
+59 Clonal haematopoiesis harbouring AML-associated mutations is ubiquitous in healthy adults
+60 Estimating brain age using high-resolution pattern recognition: Younger brains in long-term meditation practitioners
+61 Extension of Life-Span by Introduction of Telomerase into Normal Human Cells
+62 Gut microbiome pattern reflects healthy ageing and predicts survival in humans
+63 Prediction of brain age suggests accelerated atrophy after traumatic brain injury
+64 Single-cell transcriptomic atlas of primate cardiopulmonary aging
+65 The evolutionary dynamics and fitness landscape of clonal hematopoiesis
+66 Genome-wide association meta-analysis of human longevity identifies a novel locus conferring survival beyond 90 years of age
+67 The frailty index based on laboratory test data as a tool to investigate the impact of frailty on health outcomes: a systematic review and meta-analysis
+68 Recurrent somatic TET2 mutations in normal elderly individuals with clonal hematopoiesis
+69 A Comparison of Two Approaches to Measuring Frailty in Elderly People
+70 Single-cell transcriptomic and genomic changes in the ageing human brain
+71 Longevity of centenarians is reflected by the gut microbiome with youth-associated signatures
+72 Leukocyte Telomere Dynamics: Longitudinal Findings Among Young Adults in the Bogalusa Heart Study
+73 Accelerated Brain Aging in Schizophrenia and Beyond: A Neuroanatomical Marker of Psychiatric Disorders
+74 Alterations of the gut microbiome are associated with epigenetic age acceleration and physical fitness
+75 FOXO3A genotype is strongly associated with human longevity
+76 Inherited causes of clonal haematopoiesis in 97,691 whole genomes
+77 Plasma proteomics links brain and immune system aging with healthspan and longevity
+78 Whole-Genome Sequencing of the World’s Oldest People
+79 Effect of long-term caloric restriction on DNA methylation measures of biological aging in healthy adults from the CALERIE trial
+80 Brain-wide cell-type-specific transcriptomic signatures of healthy ageing in mice
+81 Effect of Physical Activity on Cognitive Function in Older Adults at Risk for Alzheimer Disease A Randomized Trial
+82 Association of
+                    <i>FOXO3A</i>
+                    variation with human longevity confirmed in German centenarians
+83 Microbiota from young mice counteracts selective age-associated behavioral deficits
+84 Dose-response associations between accelerometry measured physical activity and sedentary time and all cause mortality: systematic review and harmonised meta-analysis 
+85 Age-related changes in gut microbiota composition from newborn to centenarian: a cross-sectional study
+86 Improved prediction of brain age using multimodal neuroimaging data
+87 Progressive resistance strength training for improving physical function in older adults 
+88 Proteomic ageing clocks: methods, mechanisms and the muscle connection
+89 Regulation of life span by the gut microbiota in the short-lived African turquoise killifish
+90 The Gut Microbiota of Healthy Aged Chinese Is Similar to That of the Healthy Young
+91 Single-Cell Transcriptomic Atlas of Primate Ovarian Aging
+92 A genome-wide scan for linkage to human exceptional longevity identifies a locus on chromosome 4
+93 Multimodal cell atlas of the ageing human skeletal muscle
+94 The heritability of human longevity: A population-based study of 2872 Danish twin pairs born 1870–1900 
+95 Prevalence, predictors, and outcomes of clonal hematopoiesis in individuals aged ≥80 years
+96 Exercise training increases size of hippocampus and improves memory
+97 A Single-Cell Transcriptomic Atlas of Human Skin Aging
+98 Frailty in Relation to the Accumulation of Deficits
+99 Novel bile acid biosynthetic pathways are enriched in the microbiome of centenarians
+100 Accumulation of Deficits as a Proxy Measure of Aging
+101 Instrumented measures of sedentary behaviour and physical activity are associated with mortality in community-dwelling older adults: A systematic review, meta-analysis and meta-regression analysis
+102 An epigenetic clock for gestational age at birth based on blood methylation data
+103 Association of Telomere Length With Risk of Disease and Mortality
+104 Effect of exercise training for five years on all cause mortality in older adults—the Generation 100 study: randomised controlled trial
+105 Peripheral Blood Leukocyte Telomere Length and Mortality Among 64 637 Individuals From the General Population
+106 Plasma proteomic signatures of cellular aging predict human disease
+107 DNA methylation-based measures of biological age: meta-analysis predicting time to death
+108 Brain-age prediction: A systematic comparison of machine learning workflows
+109 Composition, variability, and temporal stability of the intestinal microbiota of the elderly
+110 Clonal hematopoiesis, with and without candidate driver mutations, is common in the elderly
+111 An epigenetic biomarker of aging for lifespan and healthspan
+112 Metagenomic and metabolomic remodeling in nonagenarians and centenarians and its association with genetic and socioeconomic factors
+113 Telomere length predicts replicative capacity of human fibroblasts.
+114 Clonal haematopoiesis and risk of chronic liver disease
+115 Gut microbiota as an antioxidant system in centenarians associated with high antioxidant activities of gut-resident Lactobacillus
+116 Proteomic aging clocks in epidemiological studies: advances, applications and prospects
+117 Plasma protein-based organ-specific aging and mortality models unveil diseases as accelerated aging of organismal systems
+118 Standard laboratory tests to identify older adults at increased risk of death
+119 Organ aging signatures in the plasma proteome track health and disease
+120 Frailty index as a predictor of mortality: a systematic review and meta-analysis
+121 Estimating the age of healthy subjects from T1-weighted MRI scans using kernel methods: Exploring the influence of various parameters
+122 Differences between chronological and brain age are related to education and self-reported physical activity
+123 Telomeres and Aging
+124 Spatiotemporal transcriptomic changes of human ovarian aging and the regulatory role of FOXP1
+125 Telomeres shorten during ageing of human fibroblasts
+126 Sex differences in frailty: A systematic review and meta-analysis
+127 Age-Associated Microbial Dysbiosis Promotes Intestinal Permeability, Systemic Inflammation, and Macrophage Dysfunction 
+128 In vivo loss of telomeric repeats with age in humans
+129 Telomeres shorten at equivalent rates in somatic tissues of adults
+130 DNA methylation GrimAge version 2
+131 Deep insights into the gut microbial community of extreme longevity in south Chinese centenarians by ultra-deep metagenomics and large-scale culturomics
+132 Human skeletal muscle aging atlas
+133 Fecal microbiota transfer between young and aged mice reverses hallmarks of the aging gut, eye, and brain
+134 DNA methylation GrimAge strongly predicts lifespan and healthspan
+135 A Single-Cell Transcriptome Atlas of the Aging Drosophila Brain
+136 A Post-Hospital Home Exercise Program Improved Mobility but Increased Falls in Older People: A Randomised Controlled Trial
+137 MRI signatures of brain age and disease over the lifespan based on a deep brain network and 14 468 individuals worldwide
+138 Multivariate genomic scan implicates novel loci and haem metabolism in human ageing
+139 Prediction of acute myeloid leukaemia risk in healthy individuals
+140 A single-cell transcriptomic landscape of primate arterial aging
+141 A meta-analysis of genome-wide association studies identifies multiple longevity genes
+142 Long‐Term Risks of Death and Institutionalization of Elderly People in Relation to Deficit Accumulation at Age 70
+143 Genetic associations with human longevity at the APOE and ACE loci
+144 A single-cell transcriptomic atlas characterizes ageing tissues in the mouse
+145 Association of the
+                    <i>FOXO3A</i>
+                    Locus with Extreme Longevity in a Southern Italian Centenarian Study
+146 DNMT3A and TET2 dominate clonal hematopoiesis and demonstrate benign phenotypes and different genetic predispositions
+147 Obesity accelerates epigenetic aging of human liver
+148 Single-cell transcriptomic profiling of the aging mouse brain
+149 Telomere reduction in human colorectal carcinoma and with ageing
+150 Evaluation of a frailty index based on a comprehensive geriatric assessment in a population based study of elderly Canadians 
+151 Age-Related Clonal Hematopoiesis Associated with Adverse Outcomes
+152 Proteomic aging clock (
+                    <scp>PAC</scp>
+                    ) predicts age‐related outcomes in middle‐aged and older adults
+153 Systematic review and analysis of human proteomics aging studies unveils a novel proteomic aging clock and identifies key processes that change with age
+154 Genomics of 1 million parent lifespans implicates novel pathways and common diseases and distinguishes survival chances
+155 Development and validation of an electronic frailty index using routine primary care electronic health record data
+156 Validated frailty measures using electronic primary care records: a review of diagnostic test accuracy
+157 Randomised controlled trial of a general practice programme of home based exercise to prevent falls in elderly women
+158 Molecular and genetic insights into human ovarian aging from single-nuclei multi-omics analyses
+159 Longitudinal versus Cross-sectional Evaluations of Leukocyte Telomere Length Dynamics: Age-Dependent Telomere Shortening is the Rule
+160 DunedinPACE, a DNA methylation biomarker of the pace of aging
+161 Clonal Hematopoiesis and Risk of Atherosclerotic Cardiovascular Disease
+162 The longitudinal dynamics and natural history of clonal haematopoiesis
+163 Menopause accelerates biological aging
+164 Multicomponent intervention to prevent mobility disability in frail older adults: randomised controlled trial (SPRINTT project)
+165 GWAS of Longevity in CHARGE Consortium Confirms APOE and FOXO3 Candidacy
+166 Determinants of telomere length across human tissues
+167 Atlas of genetic architecture and exploratory temporal interaction networks of plasma protein-based organ and system aging
+168 Prediction of Risk for Myeloid Malignancy in Clonal Hematopoiesis
+169 Aging Fly Cell Atlas identifies exhaustive aging features at cellular resolution
+170 Predicting brain age with deep learning from raw imaging data results in a reliable and heritable biomarker
+171 Changes with age in the distribution of a frailty index
+172 A computational solution for bolstering reliability of epigenetic clocks: implications for clinical trials and longitudinal tracking
+173 Resistance Training and Executive Functions
+174 Genetic Signatures of Exceptional Longevity in Humans
+175 Enhanced Protein Translation Underlies Improved Metabolic and Physical Adaptations to Different Exercise Training Modes in Young and Old Humans
+176 Mediterranean diet intervention alters the gut microbiome in older people reducing frailty and improving health status: the NU-AGE 1-year dietary intervention across five European countries
+177 Gut Microbiota and Extreme Longevity
+178 Functionally significant insulin-like growth factor I receptor mutations in centenarians
+179 Genetic influence on human lifespan and longevity
+180 Composition and temporal stability of the gut microbiota in older persons
+181 Genetic determinants of proteomic aging
+182 A standard procedure for creating a frailty index
+183 DNA damage and repair in telomeres: relation to aging.
+184 Accurate brain age prediction with lightweight deep neural networks
+185 Anatomically interpretable deep learning of brain age captures domain-specific cognitive impairment
+186 Prediction of gestational age based on genome-wide differentially methylated regions
+187 Plasma proteomic profile of age, health span, and all‐cause mortality in older adults
+188 Brain age predicts mortality
+189 Predicting brain-age from multimodal imaging data captures cognitive impairment
+190 Measurement and initial characterization of leukocyte telomere length in 474,074 participants in UK Biobank
+191 Exercise for preventing falls in older people living in the community
+192 Gut microbiota composition correlates with diet and health in the elderly
+193 Tai Chi and Fall Reductions in Older Adults: A Randomized Controlled Trial
+194 Effect of Structured Physical Activity on Prevention of Major Mobility Disability in Older Adults
+195 Ten Years of BrainAGE as a Neuroimaging Biomarker of Brain Aging: What Insights Have We Gained?
+196 Genome‐wide association study identifies a single major locus contributing to survival into old age; the <i>APOE</i> locus revisited
+197 Biological organ ages associate with risk of chronic diseases in a community-based population
+198 Estimates of the Heritability of Human Longevity Are Substantially Inflated due to Assortative Mating
+199 DNA methylation age of blood predicts all-cause mortality in later life
+200 Genome-wide meta-analysis associates HLA-DQA1/DRB1 and LPA and lifestyle factors with human longevity

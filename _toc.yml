@@ -66,3 +66,5 @@ parts:
   - file: projects/2026
     sections:
     - file: projects/2026/pharmacogenes/report
+    - file: projects/2026/llm-audit/report
+      title: Can we trust an AI-generated reading list in computational biology? (2026)
