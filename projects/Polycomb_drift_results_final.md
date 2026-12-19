@@ -3,6 +3,7 @@
 Computational Biology of Aging, Skoltech, 2026
 
 Project presented by Oxana Gritsenko, Nadezhda Kuzovkina, Maryna Matsiushenka
+
 The pictures are not included due to file size limitations. The corresponding figures are available in the presentation.
 
 With age, a group of CpGs gains methylation, and these CpGs are mostly targets of Polycomb repressive complex 2 (PRC2) in embryonic stem cells. The project asks what drives this gain. The report has three parts:
