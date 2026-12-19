@@ -1,0 +1,73 @@
+{
+  "bootstrap": {
+    "paired": true,
+    "percentiles": [
+      2.5,
+      97.5
+    ],
+    "repeats": 10000,
+    "seed": 42,
+    "unit": "patient"
+  },
+  "clinical": [
+    "age10",
+    "male",
+    "eln_intermediate",
+    "eln_adverse",
+    "bm_blasts10",
+    "log2_wbc1"
+  ],
+  "clinical_penalty": 0,
+  "comparisons": [
+    "vs clinical",
+    "panel vs ALL within method",
+    "Coxnet vs PCA within panel"
+  ],
+  "coxnet": {
+    "ALL": {
+      "fraction": 0.698235480153,
+      "rho": 0.836715264941
+    },
+    "DOX": {
+      "fraction": 0.643651955589,
+      "rho": 0.938686679337
+    },
+    "GSH": {
+      "fraction": 0.948552587359,
+      "rho": 0.306249951866
+    },
+    "OXPHOS": {
+      "fraction": 0.662740418207,
+      "rho": 0.677341636101
+    }
+  },
+  "cv_folds": 5,
+  "cv_metric": "mean of fold C",
+  "cv_stratification": "event × time tertile (6 strata)",
+  "endpoint": "overall survival (days from AML diagnosis)",
+  "higher_is_worse": true,
+  "metric": "Harrell C",
+  "models": [
+    "Clinical",
+    "PCA_ALL",
+    "PCA_DOX",
+    "PCA_GSH",
+    "PCA_OXPHOS",
+    "Coxnet_ALL",
+    "Coxnet_DOX",
+    "Coxnet_GSH",
+    "Coxnet_OXPHOS"
+  ],
+  "panels_sha256": "cefe304274ca0e513626a40e29368f9f08c02156796ef67c3968dea3321b65c8",
+  "pca_components": {
+    "ALL": 1,
+    "DOX": 3,
+    "GSH": 1,
+    "OXPHOS": 2
+  },
+  "primary_drug_panel": "DOX",
+  "reference": "Clinical",
+  "split_sha256": "5d278df3cdff3e1eda2a75a1e6b70c4e0b60bc0174052486e711c2dfe9d976d0",
+  "trials_per_panel": 30,
+  "tuning_seed": 42
+}

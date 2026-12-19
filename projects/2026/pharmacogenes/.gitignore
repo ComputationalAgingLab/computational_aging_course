@@ -1,0 +1,11 @@
+# Data fetched on demand and patient-level outputs stay in the local checkout.
+/dlbcl/data/*
+!/dlbcl/data/frozen_choices.json
+!/dlbcl/data/panels.json
+/dlbcl/results/
+/aml/data/raw/
+/aml/data/processed/*
+!/aml/data/processed/frozen_choices.json
+/aml/results/
+/aml/AML_for_comparison.csv
+/recomputed/
