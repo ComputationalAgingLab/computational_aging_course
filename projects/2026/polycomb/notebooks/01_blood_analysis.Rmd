@@ -1,0 +1,1646 @@
+
+
+```{r}
+suppressPackageStartupMessages({
+  library(data.table)
+  library(limma)
+})
+
+base_dir <- path.expand("~/aging-project/polycomb_extracted")
+out_dir  <- file.path(base_dir, "results_blood")
+dir.create(out_dir, recursive = TRUE, showWarnings = FALSE)
+```
+
+
+```{r}
+proj <- path.expand("~/aging-project")
+
+zips <- list.files(proj, pattern = "\\.zip$", ignore.case = TRUE, full.names = TRUE)
+print(zips)
+```
+
+```{r}
+zipfile <- zips[1]
+print(unzip(zipfile, list = TRUE))
+```
+
+
+
+```{r}
+proj <- path.expand("~/aging-project")
+zipfile <- list.files(proj, pattern = "\\.zip$", ignore.case = TRUE, full.names = TRUE)[1]
+
+target <- file.path(proj, "polycomb_extracted", "chromhmm_prc2")
+dir.create(target, recursive = TRUE, showWarnings = FALSE)
+
+unzip(zipfile, exdir = target)
+
+list.files(target, recursive = TRUE, full.names = TRUE)
+```
+
+```{r}
+
+library(data.table)
+library(jsonlite)
+
+chrom_dir <- path.expand("~/aging-project/polycomb_extracted/chromhmm_prc2/chromhmm")
+stopifnot(dir.exists(chrom_dir))
+
+# Metedata
+meta_json <- fromJSON(file.path(chrom_dir, "HM450_E003_annotation_meta.json"))
+str(meta_json)
+print(meta_json)
+```
+
+```{r}
+install.packages("nanoparquet")
+```
+
+```{r}
+library(nanoparquet)
+library(data.table)
+
+chrom_dir <- path.expand("~/aging-project/polycomb_extracted/chromhmm_prc2/chromhmm")
+chrom_file <- file.path(chrom_dir, "HM450_E003_15_coreMarks_hg38.parquet")
+
+chrom <- as.data.table(nanoparquet::read_parquet(chrom_file))
+
+print(dim(chrom))
+print(names(chrom))
+print(head(chrom, 5))
+```
+
+```{r}
+probe_col <- intersect(c("ProbeID","probe_id","Name","probe"), names(chrom))[1]
+state_col <- intersect(c("chromhmm_state","state","mnemonic","ChromHMM","chrom_state"), names(chrom))[1]
+
+cat("probe_col =", probe_col, "\nstate_col =", state_col, "\n")
+print(table(chrom[[state_col]], useNA = "ifany"))
+```
+
+```{r}
+focus_states   <- c("10_TssBiv", "11_BivFlnk", "12_EnhBiv", "13_ReprPC", "14_ReprPCWk")
+bivalent_states <- c("10_TssBiv", "11_BivFlnk", "12_EnhBiv")
+reprpc_states   <- c("13_ReprPC", "14_ReprPCWk")
+
+chrom[, state_chr := as.character(get(state_col))]
+
+if (all(grepl("^[0-9]+$", na.omit(chrom$state_chr)))) {
+  chrom[, is_PRC2    := as.integer(state_chr) %in% 10:14]
+  chrom[, is_bivalent := as.integer(state_chr) %in% 10:12]
+  chrom[, is_ReprPC   := as.integer(state_chr) %in% 13:14]
+} else {
+  chrom[, is_PRC2    := state_chr %in% focus_states]
+  chrom[, is_bivalent := state_chr %in% bivalent_states]
+  chrom[, is_ReprPC   := state_chr %in% reprpc_states]
+}
+chrom[, has_state := !is.na(state_chr)]
+
+print(chrom[, .(
+  n_total = .N,
+  n_with_state = sum(has_state),
+  n_PRC2 = sum(is_PRC2),
+  n_bivalent = sum(is_bivalent),
+  n_ReprPC = sum(is_ReprPC)
+)])
+```
+
+```{r}
+print(names(chrom))
+```
+
+```{r}
+nrow(chrom)
+table(chrom$has_state, useNA = "ifany")
+table(chrom$is_PRC2, useNA = "ifany")
+table(chrom$is_bivalent, useNA = "ifany")
+table(chrom$is_ReprPC, useNA = "ifany")
+```
+
+```{r}
+chrom[, chr_clean := toupper(gsub("^chr", "", chr))]
+
+annot_keep <- chrom[
+  chr_clean %in% as.character(1:22) &
+  substr(probe_id, 1, 2) == "cg" &
+  has_state == TRUE
+]
+
+message("Проб после фильтра: ", nrow(annot_keep))
+setkey(annot_keep, probe_id)
+
+print(annot_keep[, .(
+  n_total = .N,
+  n_PRC2 = sum(is_PRC2),
+  n_bivalent = sum(is_bivalent),
+  n_ReprPC = sum(is_ReprPC),
+  n_non_Polycomb = sum(!is_PRC2)
+)])
+```
+
+```{r}
+base_dir <- path.expand("~/aging-project/polycomb_extracted")
+out_dir  <- file.path(base_dir, "results_blood")
+dir.create(out_dir, recursive = TRUE, showWarnings = FALSE)
+
+for (ds in c("GSE87571", "GSE40279")) {
+  message("=== ", ds, " ===")
+
+  qc   <- fread(file.path(base_dir, paste0(ds, "_qc_summary.csv")))
+  meta <- fread(file.path(base_dir, paste0(ds, "_metadata.csv")))
+
+  qc <- qc[SampleID != ""]
+  qc[, QCPass := as.character(QCPass)]
+  keep_qc <- qc[QCPass %in% c("True","TRUE"), SampleID]
+
+  if ("SexMismatch" %in% names(qc)) {
+    qc[, SexMismatch := as.character(SexMismatch)]
+    mism <- qc[SexMismatch %in% c("True","TRUE"), SampleID]
+    message("SexMismatch excluded: ", length(mism))
+    keep_qc <- setdiff(keep_qc, mism)
+  }
+
+  meta[, Age := as.numeric(Age)]
+  meta <- meta[SampleID %in% keep_qc & !is.na(Age) & !is.na(Sex)]
+
+  message("Samples retained: ", nrow(meta))
+  print(summary(meta$Age))
+  print(table(meta$Sex))
+
+  keep_dt <- meta[, .(
+    SampleID,
+    Age,
+    Sex,
+    SentrixID = if ("SentrixID" %in% names(meta)) SentrixID else NA_character_
+  )]
+  fwrite(keep_dt, file.path(out_dir, paste0(ds, "_samples_keep.tsv")), sep = "\t")
+}
+```
+
+```{r}
+read_pq_safe <- function(path, cols = NULL) {
+  if (is.null(cols)) {
+    return(as.data.table(nanoparquet::read_parquet(path)))
+  }
+  out <- tryCatch(
+    as.data.table(nanoparquet::read_parquet(path, col_select = cols)),
+    error = function(e) NULL
+  )
+  if (is.null(out)) {
+    message("col_select не сработал, читаем файл целиком и вырезаем колонки...")
+    out <- as.data.table(nanoparquet::read_parquet(path))
+    out <- out[, cols, with = FALSE]
+  }
+  out
+}
+
+cramers_v <- function(x, y) {
+  tab <- table(x, y)
+  chi <- suppressWarnings(chisq.test(tab, correct = FALSE))
+  n <- sum(tab)
+  k <- min(nrow(tab), ncol(tab))
+  if (k <= 1) return(NA_real_)
+  sqrt(as.numeric(chi$statistic) / (n * (k - 1)))
+}
+```
+
+
+
+```{r}
+base_dir <- path.expand("~/aging-project/polycomb_extracted")
+out_dir  <- file.path(base_dir, "results_blood")
+
+cramers_v <- function(x, y) {
+  tab <- table(x, y)
+  chi <- suppressWarnings(chisq.test(tab, correct = FALSE))
+  n <- sum(tab)
+  k <- min(nrow(tab), ncol(tab))
+  if (k <= 1) return(NA_real_)
+  sqrt(as.numeric(chi$statistic) / (n * (k - 1)))
+}
+
+process_blood_ds <- function(ds) {
+  message("=== ", ds, " ===")
+
+  meta_keep <- fread(file.path(out_dir, paste0(ds, "_samples_keep.tsv")))
+  keep_samples <- meta_keep$SampleID
+  stopifnot(length(keep_samples) > 0)
+
+  beta_file <- file.path(base_dir, paste0(ds, "_preprocessed_QCDBI.parquet"))
+  stopifnot(file.exists(beta_file))
+
+  beta_dt <- read_pq_safe(beta_file, cols = c("ProbeID", keep_samples))
+
+
+  if (!"ProbeID" %in% names(beta_dt) && "probe_id" %in% names(beta_dt)) {
+    setnames(beta_dt, "probe_id", "ProbeID")
+  }
+  stopifnot("ProbeID" %in% names(beta_dt))
+  setnames(beta_dt, "ProbeID", "probe_id")
+  setkey(beta_dt, probe_id)
+
+  beta_dt <- beta_dt[annot_keep$probe_id]
+  message("Проб после пересечения с annot_keep: ", nrow(beta_dt))
+
+  sample_cols <- setdiff(names(beta_dt), "probe_id")
+  beta_mat <- as.matrix(beta_dt[, ..sample_cols])
+  rownames(beta_mat) <- beta_dt$probe_id
+
+  rm(beta_dt); gc()
+
+  all_na <- rowSums(is.na(beta_mat)) == ncol(beta_mat)
+  message("All-NA проб удалено: ", sum(all_na))
+  beta_mat <- beta_mat[!all_na, ]
+
+  # Синхронизируем аннотацию
+  annot_ds <- annot_keep[probe_id %in% rownames(beta_mat)]
+  setkey(annot_ds, probe_id)
+
+  # Выравниваем порядок образцов под meta_keep
+  meta_keep <- meta_keep[match(colnames(beta_mat), meta_keep$SampleID)]
+  beta_mat <- beta_mat[, meta_keep$SampleID, drop = FALSE]
+  stopifnot(identical(colnames(beta_mat), meta_keep$SampleID))
+
+  message("Готово: ", nrow(beta_mat), " проб x ", ncol(beta_mat), " образцов")
+  print(summary(meta_keep$Age))
+  print(table(meta_keep$Sex))
+
+  # Проверка батча
+  include_chip <- FALSE
+  if ("SentrixID" %in% names(meta_keep) && length(unique(na.omit(meta_keep$SentrixID))) > 1) {
+    age_grp <- cut(
+      meta_keep$Age,
+      breaks = unique(quantile(meta_keep$Age, probs = seq(0, 1, 0.25), na.rm = TRUE)),
+      include.lowest = TRUE
+    )
+    tab <- table(meta_keep$SentrixID, age_grp)
+    print(tab)
+    v <- cramers_v(meta_keep$SentrixID, age_grp)
+    message(sprintf("Cramer's V SentrixID vs age: %.3f", v))
+    include_chip <- isTRUE(v < 0.25)
+  } else {
+    message("SentrixID нет или один чип — батч не включаем.")
+  }
+
+  list(beta = beta_mat, meta = meta_keep, annot = annot_ds,
+       include_chip = include_chip)
+}
+```
+
+```{r}
+res_40279 <- process_blood_ds("GSE40279")
+
+saveRDS(res_40279, file.path(out_dir, "GSE40279_beta_annot.rds"))
+fwrite(res_40279$annot, file.path(out_dir, "GSE40279_annot.tsv.gz"), sep = "\t")
+fwrite(res_40279$meta,  file.path(out_dir, "GSE40279_meta_keep.tsv"), sep = "\t")
+
+rm(res_40279); gc()
+```
+
+```{r}
+file.exists(file.path(out_dir, "GSE40279_beta_annot.rds"))
+file.exists(file.path(out_dir, "GSE40279_annot.tsv.gz"))
+file.exists(file.path(out_dir, "GSE40279_meta_keep.tsv"))
+file.info(file.path(out_dir, "GSE40279_beta_annot.rds"))$size
+```
+
+```{r}
+res_87571 <- process_blood_ds("GSE87571")
+
+saveRDS(res_87571, file.path(out_dir, "GSE87571_beta_annot.rds"))
+fwrite(res_87571$annot, file.path(out_dir, "GSE87571_annot.tsv.gz"), sep = "\t")
+fwrite(res_87571$meta,  file.path(out_dir, "GSE87571_meta_keep.tsv"), sep = "\t")
+
+rm(res_87571); gc()
+```
+
+подготовить M-значения, дизайн-матрицу и запустить limma
+
+
+```{r}
+
+out_dir <- path.expand("~/aging-project/polycomb_extracted/results_blood")
+
+res <- readRDS(file.path(out_dir, "GSE40279_beta_annot.rds"))
+beta <- res$beta
+meta <- as.data.table(res$meta)
+annot <- as.data.table(res$annot)
+include_chip <- res$include_chip
+rm(res); gc()
+
+dim(beta)
+head(meta)
+head(annot)
+include_chip
+```
+Baseline
+
+```{r}
+young_cut <- quantile(meta$Age, 0.2, na.rm = TRUE)
+young_idx <- which(meta$Age <= young_cut)
+message("Young threshold: ", young_cut, " | n young = ", length(young_idx))
+
+baseline <- rowMeans(beta[, young_idx, drop = FALSE], na.rm = TRUE)
+
+# если для какой-то пробы в молодых все NA — берём среднее по всем
+miss_base <- is.na(baseline)
+if (any(miss_base)) {
+  baseline[miss_base] <- rowMeans(beta[miss_base, , drop = FALSE], na.rm = TRUE)
+}
+
+qs <- unique(quantile(baseline, probs = seq(0, 1, 0.1), na.rm = TRUE))
+baseline_decile <- cut(baseline, breaks = qs, include.lowest = TRUE, labels = FALSE)
+
+print(table(baseline_decile, useNA = "ifany"))
+summary(baseline)
+```
+
+M-значения
+
+```{r}
+row_means <- rowMeans(beta, na.rm = TRUE)
+na_idx <- which(is.na(beta), arr.ind = TRUE)
+message("NA cells: ", nrow(na_idx))
+
+if (nrow(na_idx) > 0) {
+  beta[na_idx] <- row_means[na_idx[, 1]]
+}
+stopifnot(!anyNA(beta))
+
+EPS <- 1e-4
+beta_clipped <- pmin(pmax(beta, EPS), 1 - EPS)
+M <- log2(beta_clipped / (1 - beta_clipped))
+stopifnot(!anyNA(M), all(is.finite(M)))
+
+rm(row_means, na_idx, beta_clipped); gc()
+```
+
+Дизайн матрица для lima
+
+```{r}
+meta[, Sex := factor(Sex)]
+design <- model.matrix(~ Age + Sex, data = meta)
+stopifnot(qr(design)$rank == ncol(design))
+stopifnot(identical(meta$SampleID, colnames(M)))
+
+print(colnames(design))
+```
+
+
+```{r}
+library(limma)
+
+fit <- lmFit(M, design)
+fit <- eBayes(fit)
+
+res_limma <- topTable(fit, coef = "Age", number = Inf, sort.by = "P")
+res_limma$probe_id <- rownames(res_limma)
+res_dt <- as.data.table(res_limma)
+
+sig   <- res_dt[adj.P.Val < 0.05]
+hyper <- sig[logFC > 0]
+hypo  <- sig[logFC < 0]
+
+message("FDR<0.05 total: ", nrow(sig))
+message("hyper (logFC>0): ", nrow(hyper))
+message("hypo  (logFC<0): ", nrow(hypo))
+
+print(head(res_dt[, .(probe_id, logFC, AveExpr, P.Value, adj.P.Val)]))
+```
+сохраняем результаты GSE40279
+
+
+```{r}
+fwrite(res_dt, file.path(out_dir, "GSE40279_limma_age_all.tsv.gz"), sep = "\t")
+
+baseline_dt <- data.table(
+  probe_id = rownames(M),
+  baseline = baseline,
+  baseline_decile = baseline_decile
+)
+fwrite(baseline_dt, file.path(out_dir, "GSE40279_baseline.tsv.gz"), sep = "\t")
+
+annot2 <- merge(annot, baseline_dt, by = "probe_id", all.x = TRUE, sort = FALSE)
+fwrite(annot2, file.path(out_dir, "GSE40279_annot_with_baseline.tsv.gz"), sep = "\t")
+
+formula_str <- "~ Age + Sex"
+
+saveRDS(list(
+  formula = formula_str,
+  include_chip = include_chip,
+  EPS = EPS,
+  n_samples = ncol(M),
+  n_probes = nrow(M)
+), file.path(out_dir, "GSE40279_design_freeze.rds"))
+
+rm(M, design, fit, res_limma, res_dt)
+gc()
+```
+Делаем обработку и запуск limma для образца GSE87571
+
+```{r}
+res <- readRDS(file.path(out_dir, "GSE87571_beta_annot.rds"))
+beta <- res$beta
+meta <- as.data.table(res$meta)
+annot <- as.data.table(res$annot)
+include_chip <- res$include_chip
+rm(res); gc()
+
+dim(beta)
+head(meta)
+head(annot)
+include_chip
+```
+Baseline
+
+```{r}
+young_cut <- quantile(meta$Age, 0.2, na.rm = TRUE)
+young_idx <- which(meta$Age <= young_cut)
+message("Young threshold: ", young_cut, " | n young = ", length(young_idx))
+
+baseline <- rowMeans(beta[, young_idx, drop = FALSE], na.rm = TRUE)
+
+# если для какой-то пробы в молодых все NA — берём среднее по всем
+miss_base <- is.na(baseline)
+if (any(miss_base)) {
+  baseline[miss_base] <- rowMeans(beta[miss_base, , drop = FALSE], na.rm = TRUE)
+}
+
+qs <- unique(quantile(baseline, probs = seq(0, 1, 0.1), na.rm = TRUE))
+baseline_decile <- cut(baseline, breaks = qs, include.lowest = TRUE, labels = FALSE)
+
+print(table(baseline_decile, useNA = "ifany"))
+summary(baseline)
+```
+
+
+M-значения
+
+```{r}
+row_means <- rowMeans(beta, na.rm = TRUE)
+na_idx <- which(is.na(beta), arr.ind = TRUE)
+message("NA cells: ", nrow(na_idx))
+
+if (nrow(na_idx) > 0) {
+  beta[na_idx] <- row_means[na_idx[, 1]]
+}
+stopifnot(!anyNA(beta))
+
+EPS <- 1e-4
+beta_clipped <- pmin(pmax(beta, EPS), 1 - EPS)
+M <- log2(beta_clipped / (1 - beta_clipped))
+stopifnot(!anyNA(M), all(is.finite(M)))
+
+rm(row_means, na_idx, beta_clipped); gc()
+```
+Дизайн матрица для lima
+
+```{r}
+meta[, Sex := factor(Sex)]
+design <- model.matrix(~ Age + Sex, data = meta)
+stopifnot(qr(design)$rank == ncol(design))
+stopifnot(identical(meta$SampleID, colnames(M)))
+
+print(colnames(design))
+```
+
+```{r}
+library(limma)
+
+fit <- lmFit(M, design)
+fit <- eBayes(fit)
+
+res_limma <- topTable(fit, coef = "Age", number = Inf, sort.by = "P")
+res_limma$probe_id <- rownames(res_limma)
+res_dt <- as.data.table(res_limma)
+
+sig   <- res_dt[adj.P.Val < 0.05]
+hyper <- sig[logFC > 0]
+hypo  <- sig[logFC < 0]
+
+message("FDR<0.05 total: ", nrow(sig))
+message("hyper (logFC>0): ", nrow(hyper))
+message("hypo  (logFC<0): ", nrow(hypo))
+
+print(head(res_dt[, .(probe_id, logFC, AveExpr, P.Value, adj.P.Val)]))
+```
+
+```{r}
+fwrite(res_dt, file.path(out_dir, "GSE87571_limma_age_all.tsv.gz"), sep = "\t")
+
+baseline_dt <- data.table(
+  probe_id = rownames(M),
+  baseline = baseline,
+  baseline_decile = baseline_decile
+)
+fwrite(baseline_dt, file.path(out_dir, "GSE87571_baseline.tsv.gz"), sep = "\t")
+
+annot2 <- merge(annot, baseline_dt, by = "probe_id", all.x = TRUE, sort = FALSE)
+fwrite(annot2, file.path(out_dir, "GSE87571_annot_with_baseline.tsv.gz"), sep = "\t")
+
+formula_str <- "~ Age + Sex"
+
+saveRDS(list(
+  formula = formula_str,
+  include_chip = include_chip,
+  EPS = EPS,
+  n_samples = ncol(M),
+  n_probes = nrow(M)
+), file.path(out_dir, "GSE87571_design_freeze.rds"))
+
+rm(M, design, fit, res_limma, res_dt)
+gc()
+```
+
+Matched enrichment PRC2 vs non-Polycomb. Но сначала важный момент: для стратификации нужны probe_type и cgi_class
+
+```{r}
+install.packages("R.utils")
+```
+
+
+
+```{r}
+archive <- path.expand("~/aging-project/data_annotation.tar.gz")
+stopifnot(file.exists(archive))
+
+message("Размер архива: ", file.info(archive)$size, " байт")
+
+contents <- untar(archive, list = TRUE)
+message("Файлов в архиве: ", length(contents))
+print(head(contents, 100))
+```
+
+```{r}
+archive <- path.expand("~/aging-project/data_annotation.tar.gz")
+target  <- path.expand("~/aging-project/data_annotation_extracted")
+dir.create(target, recursive = TRUE, showWarnings = FALSE)
+
+untar(archive, exdir = target)
+
+files <- list.files(target, recursive = TRUE, full.names = TRUE)
+print(files)
+```
+
+```{r}
+library(nanoparquet)
+library(data.table)
+
+pa_file <- files[grepl("probe_annotation\\.parquet$", files)]
+stopifnot(length(pa_file) == 1)
+message("Файл: ", pa_file)
+
+pa <- as.data.table(read_parquet(pa_file))
+print(dim(pa))
+print(names(pa))
+print(head(pa, 5))
+```
+
+```{r}
+library(data.table)
+
+print(table(pa$probe_type, useNA = "ifany"))
+print(table(pa$cgi_class, useNA = "ifany"))
+
+pa[, cgi_class_std := fifelse(
+  grepl("^Island$", cgi_class), "Island",
+  fifelse(grepl("Shore", cgi_class), "Shore",
+          fifelse(grepl("Shelf", cgi_class), "Shelf",
+                  fifelse(grepl("OpenSea", cgi_class), "OpenSea", "Other")))
+)]
+
+print(table(pa$cgi_class_std, useNA = "ifany"))
+```
+
+```{r}
+out_dir <- path.expand("~/aging-project/polycomb_extracted/results_blood")
+
+anno_small <- pa[, .(probe_id, probe_type, cgi_class, cgi_class_std)]
+
+for (ds in c("GSE40279", "GSE87571")) {
+  ann <- fread(file.path(out_dir, paste0(ds, "_annot_with_baseline.tsv.gz")))
+
+  # на случай, если probe_type/cgi_class уже есть — убираем перед merge
+  ann[, c("probe_type", "cgi_class", "cgi_class_std") := NULL]
+
+  ann <- merge(ann, anno_small, by = "probe_id", all.x = TRUE, sort = FALSE)
+
+  message("=== ", ds, " ===")
+  print(table(ann$probe_type, useNA = "ifany"))
+  print(table(ann$cgi_class_std, useNA = "ifany"))
+  cat("NA probe_type:", sum(is.na(ann$probe_type)), "\n")
+  cat("NA cgi_class_std:", sum(is.na(ann$cgi_class_std)), "\n")
+
+  fwrite(ann, file.path(out_dir, paste0(ds, "_annot_full.tsv.gz")), sep = "\t")
+}
+```
+
+```{r}
+library(data.table)
+
+run_enrichment <- function(ds, target_col = "is_PRC2") {
+  res <- fread(file.path(out_dir, paste0(ds, "_limma_age_all.tsv.gz")))
+  ann <- fread(file.path(out_dir, paste0(ds, "_annot_full.tsv.gz")))
+
+  res[, hyper := adj.P.Val < 0.05 & logFC > 0]
+
+  dat <- merge(
+    res[, .(probe_id, logFC, P.Value, adj.P.Val, hyper)],
+    ann[, .(probe_id, is_PRC2, is_bivalent, is_ReprPC, has_state,
+            baseline_decile, probe_type, cgi_class_std)],
+    by = "probe_id"
+  )
+
+  dat <- dat[has_state == TRUE]
+  dat[, is_target := as.logical(get(target_col))]
+  dat[, probe_type := fifelse(is.na(probe_type), "unknown", probe_type)]
+  dat[, cgi_class_std := fifelse(is.na(cgi_class_std), "unknown", cgi_class_std)]
+  dat[, stratum := paste(baseline_decile, probe_type, cgi_class_std, sep = "_")]
+
+  # naive 2x2 
+  tab <- table(target = dat$is_target, hyper = dat$hyper)
+  print(tab)
+  ft <- fisher.test(tab)
+  cat("Naive OR =", round(ft$estimate, 3),
+      " 95% CI:", round(ft$conf.int, 3),
+      " p =", format.pval(ft$p.value, digits = 3), "\n\n")
+
+  # stratified obs/exp 
+  s <- dat[, .(
+    n_t = sum(is_target),
+    k_t = sum(is_target & hyper),
+    n_b = sum(!is_target),
+    k_b = sum(!is_target & hyper)
+  ), by = stratum][n_t > 0 & n_b > 0]
+
+  s[, p_b := k_b / n_b]
+  obs <- sum(s$k_t)
+  exp <- sum(s$n_t * s$p_b)
+  var <- sum(s$n_t * s$p_b * (1 - s$p_b))
+  z <- (obs - exp) / sqrt(var)
+  p_z <- 2 * pnorm(-abs(z))
+
+  cat("Strata:", nrow(s), "| target probes:", sum(s$n_t),
+      "| bg probes:", sum(s$n_b), "\n")
+  cat("Observed hyper in target:", obs, "\n")
+  cat("Expected hyper in target:", round(exp, 1), "\n")
+  cat("Obs/Exp ratio:", round(obs / exp, 3), "\n")
+  cat("z =", round(z, 3), "| p =", format.pval(p_z, digits = 3), "\n\n")
+
+  # stratified logistic regression 
+  fit <- glm(hyper ~ is_target + factor(stratum),
+             data = dat, family = binomial())
+  co <- summary(fit)$coefficients
+  if ("is_targetTRUE" %in% rownames(co)) {
+    b <- co["is_targetTRUE", "Estimate"]
+    se <- co["is_targetTRUE", "Std. Error"]
+    cat("Logistic OR (adj for strata) =", round(exp(b), 3),
+        " 95% CI:", round(exp(b - 1.96 * se), 3), "-",
+        round(exp(b + 1.96 * se), 3),
+        " p =", format.pval(co["is_targetTRUE", "Pr(>|z|)"], digits = 3), "\n")
+  } else {
+    cat("is_targetTRUE not found in glm coefficients\n")
+  }
+
+  invisible(list(dat = dat, strata = s, naive = ft, obs = obs, exp = exp,
+                 ratio = obs / exp, z = z, p = p_z, glm = fit))
+}
+```
+
+
+```{r}
+e40279_prc2 <- run_enrichment("GSE40279", "is_PRC2")
+e87571_prc2 <- run_enrichment("GSE87571", "is_PRC2")
+
+# sensitivity
+e40279_biv  <- run_enrichment("GSE40279", "is_bivalent")
+e40279_repr <- run_enrichment("GSE40279", "is_ReprPC")
+
+e87571_biv  <- run_enrichment("GSE87571", "is_bivalent")
+e87571_repr <- run_enrichment("GSE87571", "is_ReprPC")
+```
+проверка гипотезы (ii): вместе со средним метилированием растёт и дисперсия между людьми, особенно в PRC2/bivalent.
+
+```{r}
+run_variance_analysis <- function(ds) {
+  message("=== ", ds, " ===")
+
+  res <- readRDS(file.path(out_dir, paste0(ds, "_beta_annot.rds")))
+  beta <- res$beta
+  meta <- as.data.table(res$meta)
+  rm(res); gc()
+
+  # заполнить NA средним по пробе 
+  na_n <- sum(is.na(beta))
+  message("NA cells in beta: ", na_n)
+  if (na_n > 0) {
+    row_means <- rowMeans(beta, na.rm = TRUE)
+    na_idx <- which(is.na(beta), arr.ind = TRUE)
+    beta[na_idx] <- row_means[na_idx[, 1]]
+    rm(row_means, na_idx)
+  }
+  stopifnot(!anyNA(beta))
+
+  meta[, Sex := factor(Sex)]
+  X <- model.matrix(~ Age + Sex, data = meta)
+  ages <- meta$Age
+  n <- nrow(X)
+  m <- nrow(beta)
+  age_col <- which(colnames(X) == "Age")
+
+  XtX_inv <- solve(t(X) %*% X)
+  XtX_inv_Xt <- XtX_inv %*% t(X)
+
+  chunk_size <- 20000
+  k_chunks <- ceiling(m / chunk_size)
+  var_list <- vector("list", k_chunks)
+
+  ages_c <- ages - mean(ages)
+  ss_age <- sum(ages_c^2)
+
+  for (k in seq_len(k_chunks)) {
+    start <- (k - 1) * chunk_size + 1
+    end <- min(k * chunk_size, m)
+    idx <- start:end
+
+    Y <- t(beta[idx, , drop = FALSE])           # n x chunk
+    beta_hat <- XtX_inv_Xt %*% Y                # p x chunk
+    E <- Y - X %*% beta_hat                     # n x chunk
+    E2 <- E^2
+
+    E2_c <- sweep(E2, 2, colMeans(E2))
+    num <- as.numeric(t(E2_c) %*% ages_c)
+    den <- sqrt(colSums(E2_c^2) * ss_age)
+    r_var <- num / den
+    t_var <- r_var * sqrt((n - 2) / (1 - r_var^2))
+    p_var <- 2 * pt(-abs(t_var), df = n - 2)
+
+    var_list[[k]] <- data.table(
+      probe_id = rownames(beta)[idx],
+      mean_slope_beta = beta_hat[age_col, ],
+      var_r = r_var,
+      var_t = t_var,
+      var_p = p_var
+    )
+
+    if (k %% 5 == 0) { gc(); message("Processed ", end, " / ", m) }
+  }
+
+  var_res <- rbindlist(var_list)
+  var_res[, var_fdr := p.adjust(var_p, method = "BH")]
+  rm(beta); gc()
+
+  limma <- fread(file.path(out_dir, paste0(ds, "_limma_age_all.tsv.gz")))
+  var_res <- merge(var_res,
+                   limma[, .(probe_id, logFC, adj.P.Val)],
+                   by = "probe_id", all.x = TRUE)
+  setnames(var_res, c("logFC", "adj.P.Val"),
+           c("limma_logFC_M", "limma_fdr"))
+
+  ann <- fread(file.path(out_dir, paste0(ds, "_annot_full.tsv.gz")))
+  var_res <- merge(var_res,
+                   ann[, .(probe_id, is_PRC2, is_bivalent, is_ReprPC,
+                           has_state, baseline_decile,
+                           probe_type, cgi_class_std)],
+                   by = "probe_id", all.x = TRUE)
+
+  fwrite(var_res, file.path(out_dir, paste0(ds, "_variance_age.tsv.gz")), sep = "\t")
+
+  cat("NA in var_r:", sum(is.na(var_res$var_r)), "\n")
+  cat("FDR<0.05 variance:", sum(var_res$var_fdr < 0.05, na.rm = TRUE), "\n")
+  cat("var_r > 0:", sum(var_res$var_r > 0, na.rm = TRUE), "\n")
+
+  var_res
+}
+```
+
+```{r}
+v40279 <- run_variance_analysis("GSE40279")
+v87571 <- run_variance_analysis("GSE87571")
+```
+
+```{r}
+run_variance_enrichment <- function(var_res, target_col = "is_PRC2") {
+  dat <- var_res[has_state == TRUE]
+  dat[, is_target := as.logical(get(target_col))]
+  dat[, is_var_age := var_fdr < 0.05]
+  dat[, probe_type := fifelse(is.na(probe_type), "unknown", probe_type)]
+  dat[, cgi_class_std := fifelse(is.na(cgi_class_std), "unknown", cgi_class_std)]
+  dat[, stratum := paste(baseline_decile, probe_type, cgi_class_std, sep = "_")]
+
+  tab <- table(target = dat$is_target, var_age = dat$is_var_age)
+  print(tab)
+  ft <- fisher.test(tab)
+  cat("Naive OR (variance):", round(ft$estimate, 3),
+      " p =", format.pval(ft$p.value, digits = 3), "\n\n")
+
+  s <- dat[, .(
+    n_t = sum(is_target), k_t = sum(is_target & is_var_age),
+    n_b = sum(!is_target), k_b = sum(!is_target & is_var_age)
+  ), by = stratum][n_t > 0 & n_b > 0]
+
+  s[, p_b := k_b / n_b]
+  obs <- sum(s$k_t); exp <- sum(s$n_t * s$p_b)
+  var <- sum(s$n_t * s$p_b * (1 - s$p_b))
+  z <- (obs - exp) / sqrt(var)
+
+  cat("Strata:", nrow(s),
+      "| target:", sum(s$n_t), "| bg:", sum(s$n_b), "\n")
+  cat("obs =", obs, " exp =", round(exp, 1),
+      " ratio =", round(obs / exp, 3),
+      " z =", round(z, 3),
+      " p =", format.pval(2 * pnorm(-abs(z)), digits = 3), "\n\n")
+
+  fit <- glm(is_var_age ~ is_target + factor(stratum),
+             data = dat, family = binomial())
+  co <- summary(fit)$coefficients
+  if ("is_targetTRUE" %in% rownames(co)) {
+    b <- co["is_targetTRUE", "Estimate"]
+    se <- co["is_targetTRUE", "Std. Error"]
+    cat("Logistic OR (adj) =", round(exp(b), 3),
+        " 95% CI:", round(exp(b - 1.96 * se), 3), "-",
+        round(exp(b + 1.96 * se), 3),
+        " p =", format.pval(co["is_targetTRUE", "Pr(>|z|)"], digits = 3), "\n")
+  }
+
+  invisible(list(dat = dat, strata = s, naive = ft, glm = fit))
+}
+```
+
+```{r}
+ve40279_prc2 <- run_variance_enrichment(v40279, "is_PRC2")
+ve87571_prc2 <- run_variance_enrichment(v87571, "is_PRC2")
+
+ve40279_biv  <- run_variance_enrichment(v40279, "is_bivalent")
+ve40279_repr <- run_variance_enrichment(v40279, "is_ReprPC")
+
+ve87571_biv  <- run_variance_enrichment(v87571, "is_bivalent")
+ve87571_repr <- run_variance_enrichment(v87571, "is_ReprPC")
+```
+
+```{r}
+for (nm in c("GSE40279", "GSE87571")) {
+  v <- fread(file.path(out_dir, paste0(nm, "_variance_age.tsv.gz")))
+  message("=== ", nm, " ===")
+
+  ct_all <- cor.test(v$limma_logFC_M, v$var_r,
+                     method = "spearman", use = "complete.obs")
+  cat("all probes: rho =", round(ct_all$estimate, 3),
+      " p =", format.pval(ct_all$p.value, digits = 3), "\n")
+
+  vp <- v[is_PRC2 == TRUE & has_state == TRUE]
+  ct_prc2 <- cor.test(vp$limma_logFC_M, vp$var_r,
+                      method = "spearman", use = "complete.obs")
+  cat("PRC2: rho =", round(ct_prc2$estimate, 3),
+      " p =", format.pval(ct_prc2$p.value, digits = 3), "\n")
+
+  vbg <- v[is_PRC2 == FALSE & has_state == TRUE]
+  ct_bg <- cor.test(vbg$limma_logFC_M, vbg$var_r,
+                    method = "spearman", use = "complete.obs")
+  cat("non-Polycomb: rho =", round(ct_bg$estimate, 3),
+      " p =", format.pval(ct_bg$p.value, digits = 3), "\n\n")
+}
+```
+
+
+```{r}
+for (nm in c("GSE40279", "GSE87571")) {
+  v <- fread(file.path(out_dir, paste0(nm, "_variance_age.tsv.gz")))
+  v <- v[has_state == TRUE]
+  message("=== ", nm, " ===")
+
+  # all probes
+  ct_all <- cor.test(v$limma_logFC_M, v$var_r,
+                     method = "spearman", use = "complete.obs")
+  cat("all probes: rho =", round(ct_all$estimate, 3),
+      " p =", format.pval(ct_all$p.value, digits = 3), "\n")
+
+  # PRC2 (10-14)
+  vp <- v[is_PRC2 == TRUE]
+  ct_prc2 <- cor.test(vp$limma_logFC_M, vp$var_r,
+                      method = "spearman", use = "complete.obs")
+  cat("PRC2: rho =", round(ct_prc2$estimate, 3),
+      " p =", format.pval(ct_prc2$p.value, digits = 3), "\n")
+
+  # bivalent (10-12)
+  vb <- v[is_bivalent == TRUE]
+  ct_biv <- cor.test(vb$limma_logFC_M, vb$var_r,
+                     method = "spearman", use = "complete.obs")
+  cat("bivalent: rho =", round(ct_biv$estimate, 3),
+      " p =", format.pval(ct_biv$p.value, digits = 3), "\n")
+
+  # ReprPC (13-14)
+  vr <- v[is_ReprPC == TRUE]
+  ct_repr <- cor.test(vr$limma_logFC_M, vr$var_r,
+                      method = "spearman", use = "complete.obs")
+  cat("ReprPC: rho =", round(ct_repr$estimate, 3),
+      " p =", format.pval(ct_repr$p.value, digits = 3), "\n")
+
+  # non-Polycomb
+  vbg <- v[is_PRC2 == FALSE]
+  ct_bg <- cor.test(vbg$limma_logFC_M, vbg$var_r,
+                    method = "spearman", use = "complete.obs")
+  cat("non-Polycomb: rho =", round(ct_bg$estimate, 3),
+      " p =", format.pval(ct_bg$p.value, digits = 3), "\n\n")
+}
+```
+
+сбор статистик по образцам 
+
+
+```{r}
+library(data.table)
+library(limma)
+
+out_dir <- path.expand("~/aging-project/polycomb_extracted/results_blood")
+EPS <- 1e-4
+
+# helper: stratified enrichment
+enrich_stats <- function(dat, outcome_col, target_col, stratum_col = "stratum") {
+
+  # выкинуть строки с NA в target / outcome / stratum
+  dat <- dat[!is.na(get(target_col)) & !is.na(get(outcome_col)) &
+             !is.na(get(stratum_col))]
+  if (nrow(dat) == 0) {
+    return(list(naive_or = NA_real_, naive_p = NA_real_,
+                matched_or = NA_real_, obs = NA_real_, exp = NA_real_,
+                obs_exp = NA_real_, z = NA_real_))
+  }
+
+  # naive 2x2
+  tab <- table(target  = dat[[target_col]],
+               outcome = dat[[outcome_col]])
+
+  if (nrow(tab) < 2 || ncol(tab) < 2) {
+    naive_or <- NA_real_
+    naive_p  <- NA_real_
+  } else {
+    ft <- tryCatch(fisher.test(tab), error = function(e) NULL)
+    if (is.null(ft)) {
+      naive_or <- NA_real_; naive_p <- NA_real_
+    } else {
+      naive_or <- unname(ft$estimate); naive_p <- ft$p.value
+    }
+  }
+
+  # стратифицированные obs / exp
+  s <- dat[, .(
+    n_t = sum(get(target_col)),
+    k_t = sum(get(target_col) & get(outcome_col)),
+    n_b = sum(!get(target_col)),
+    k_b = sum(!get(target_col) & get(outcome_col))
+  ), by = stratum_col][n_t > 0 & n_b > 0]
+
+  if (nrow(s) == 0) {
+    return(list(naive_or = naive_or, naive_p = naive_p,
+                matched_or = NA_real_, obs = NA_real_, exp = NA_real_,
+                obs_exp = NA_real_, z = NA_real_))
+  }
+
+  s[, p_b := k_b / n_b]
+  obs <- sum(s$k_t)
+  exp <- sum(s$n_t * s$p_b)
+  var <- sum(s$n_t * s$p_b * (1 - s$p_b))
+  z <- if (isTRUE(var > 0)) (obs - exp) / sqrt(var) else NA_real_
+
+  # стратифицированная логистическая регрессия
+  fml <- as.formula(paste0(outcome_col, " ~ ", target_col,
+                           " + factor(", stratum_col, ")"))
+
+  fit <- tryCatch(
+    suppressWarnings(
+      glm(fml, data = dat, family = binomial(),
+          control = list(maxit = 50))
+    ),
+    error = function(e) NULL
+  )
+
+  matched_or <- NA_real_
+  if (!is.null(fit)) {
+    co <- summary(fit)$coefficients
+    coef_name <- paste0(target_col, "TRUE")
+    if (coef_name %in% rownames(co)) {
+      b  <- co[coef_name, "Estimate"]
+      se <- co[coef_name, "Std. Error"]
+      # сепарация: b или se неадекватны — не доверяем
+      if (is.finite(b) && is.finite(se) && se < 5) {
+        matched_or <- min(max(exp(b), 1e-3), 1e3)   # cap
+      }
+    }
+  }
+
+  list(naive_or = naive_or, naive_p = naive_p,
+       matched_or = matched_or, obs = obs, exp = exp,
+       obs_exp = if (isTRUE(exp > 0)) obs / exp else NA_real_,
+       z = z)
+}
+# real stats per dataset
+get_real_stats <- function(ds) {
+  limma <- fread(file.path(out_dir, paste0(ds, "_limma_age_all.tsv.gz")))
+  var   <- fread(file.path(out_dir, paste0(ds, "_variance_age.tsv.gz")))
+  ann   <- fread(file.path(out_dir, paste0(ds, "_annot_full.tsv.gz")))
+
+  dat <- merge(limma[, .(probe_id, logFC, adj.P.Val)],
+               var[, .(probe_id, mean_slope_beta, var_r, var_fdr)],
+               by = "probe_id")
+  dat <- merge(dat,
+               ann[, .(probe_id, is_PRC2, is_bivalent, is_ReprPC,
+                       has_state, baseline_decile,
+                       probe_type, cgi_class_std)],
+               by = "probe_id")
+  dat <- dat[has_state == TRUE]
+
+  dat[, hyper := adj.P.Val < 0.05 & logFC > 0]
+  dat[, is_var_age := var_fdr < 0.05]
+  dat[, probe_type := fifelse(is.na(probe_type), "unknown", probe_type)]
+  dat[, cgi_class_std := fifelse(is.na(cgi_class_std), "unknown", cgi_class_std)]
+  dat[, stratum := paste(baseline_decile, probe_type, cgi_class_std, sep = "_")]
+
+  groups <- list(
+    PRC2       = dat$is_PRC2 == TRUE,
+    bivalent   = dat$is_bivalent == TRUE,
+    ReprPC     = dat$is_ReprPC == TRUE,
+    background = !dat$is_PRC2
+  )
+
+  res_list <- list()
+  for (g in names(groups)) {
+    idx <- groups[[g]]
+    sub <- dat[idx]
+
+    dat_g <- copy(dat)
+    dat_g[, is_target := idx]
+
+    e_mean <- enrich_stats(dat_g, "hyper", "is_target")
+    e_var  <- enrich_stats(dat_g, "is_var_age", "is_target")
+
+    rho_M    <- suppressWarnings(
+      cor(sub$logFC, sub$var_r, method = "spearman", use = "complete.obs"))
+    rho_beta <- suppressWarnings(
+      cor(sub$mean_slope_beta, sub$var_r, method = "spearman", use = "complete.obs"))
+
+    res_list[[g]] <- data.table(
+      dataset = ds, group = g, n = nrow(sub),
+      frac_sig_mean = mean(sub$adj.P.Val < 0.05, na.rm = TRUE),
+      frac_sig_var  = mean(sub$var_fdr < 0.05, na.rm = TRUE),
+      naive_or_mean = e_mean$naive_or, matched_or_mean = e_mean$matched_or,
+      obs_exp_mean  = e_mean$obs_exp,  z_mean = e_mean$z,
+      naive_or_var  = e_var$naive_or,  matched_or_var = e_var$matched_or,
+      obs_exp_var   = e_var$obs_exp,   z_var = e_var$z,
+      rho_M_mean_var    = rho_M,
+      rho_beta_mean_var = rho_beta
+    )
+  }
+  rbindlist(res_list)
+}
+
+
+real_stats <- rbindlist(lapply(c("GSE40279", "GSE87571"), get_real_stats))
+fwrite(real_stats, file.path(out_dir, "real_summary_stats.tsv"), sep = "\t")
+print(real_stats)
+```
+
+
+Симулятор: статистики
+
+```{r}
+library(data.table)
+library(limma)
+out_dir <- path.expand("~/aging-project/polycomb_extracted/results_blood")
+
+load_ds <- function(ds, n_probes = 20000) {
+  r <- readRDS(file.path(out_dir, paste0(ds, "_beta_annot.rds")))
+  ann <- fread(file.path(out_dir, paste0(ds, "_annot_full.tsv.gz")))[has_state == TRUE & probe_id %in% rownames(r$beta)]
+  set.seed(42)
+  ann <- ann[sample(.N, min(n_probes, .N))]
+  ann[, group := fcase(is_bivalent, "bivalent", is_ReprPC, "ReprPC", default = "background")]
+  ann[is.na(probe_type), probe_type := "unknown"]
+  ann[is.na(cgi_class_std), cgi_class_std := "unknown"]
+  B <- r$beta[ann$probe_id, ]
+  na <- which(is.na(B), arr.ind = TRUE)
+  if (nrow(na)) B[na] <- rowMeans(B, na.rm = TRUE)[na[, 1]]
+  X <- model.matrix(~ Age + factor(Sex), r$meta)
+  cf <- file.path(out_dir, paste0(ds, "_cells.tsv"))
+  if (file.exists(cf)) X <- cbind(X, as.matrix(fread(cf)[match(r$meta$SampleID, SampleID), -1])[, -1])
+  list(B = B, X = X, ann = ann)
+}
+
+age_stats <- function(B, X, ann) {
+  age <- X[, "Age"]; a <- age - mean(age); n <- nrow(X); p <- ncol(X)
+  XtXi <- solve(crossprod(X))
+  cf <- B %*% X %*% XtXi
+  E <- B - tcrossprod(cf, X)
+  E2 <- E^2
+  s2 <- rowSums(E2) / (n - p)
+  g <- as.numeric(E2 %*% a) / sum(a^2)
+  r <- as.numeric(E2 %*% a) / sqrt(rowSums((E2 - rowMeans(E2))^2) * sum(a^2))
+  pv <- 2 * pt(-abs(r * sqrt((n - 2) / (1 - r^2))), n - 2)
+  M <- qlogis(pmin(pmax(B, 1e-4), 1 - 1e-4)) / log(2)
+  EM2 <- (M - M %*% X %*% XtXi %*% t(X))^2
+  rM <- as.numeric(EM2 %*% a) / sqrt(rowSums((EM2 - rowMeans(EM2))^2) * sum(a^2))
+  pM <- 2 * pt(-abs(rM * sqrt((n - 2) / (1 - rM^2))), n - 2)
+  tt <- topTable(eBayes(lmFit(M, X)), coef = "Age", number = Inf, sort.by = "none")
+  base <- rowMeans(B[, age <= quantile(age, 0.2)])
+  d <- data.table(ann[, .(probe_id, group, probe_type, cgi_class_std)],
+    slope = cf[, "Age"], se = sqrt(s2 * XtXi["Age", "Age"]), s2 = s2, var_r = r, var_rM = rM,
+    q0 = rowMeans(B) - cf[, "Age"] * (mean(age) - min(age)),
+    v0 = s2 - g * (mean(age) - min(age)),
+    logFC = tt$logFC, hyper = tt$adj.P.Val < 0.05 & tt$logFC > 0,
+    var_up = p.adjust(pv, "BH") < 0.05 & r > 0,
+    var_up_M = p.adjust(pM, "BH") < 0.05 & rM > 0)
+  d[, stratum := paste(cut(base, unique(quantile(base, 0:10 / 10)), include.lowest = TRUE), probe_type, cgi_class_std)]
+  d[, q0 := pmin(pmax(q0, 0.005), 0.995)]
+  d[, v0 := pmax(v0, 0.1 * s2)]
+  list(d = d, E = E, t = age - min(age))
+}
+
+person_cv <- function(st) {
+  w <- st$d$slope / (st$d$q0 * (1 - st$d$q0))
+  A <- colSums(w * st$E) / sum(w * st$d$slope)
+  sqrt(max(0, coef(lm(A^2 ~ I(st$t^2)))[2]))
+}
+
+mh_or <- function(target, hit, stratum) {
+  s <- data.table(target, hit, stratum)[, .(a = sum(target & hit), b = sum(target & !hit),
+    c = sum(!target & hit), d = sum(!target & !hit), n = .N), by = stratum]
+  (sum(s$a * s$d / s$n) + 0.5) / (sum(s$b * s$c / s$n) + 0.5)
+}
+
+group_stats <- function(d) {
+  rbindlist(lapply(c("bivalent", "ReprPC"), function(g) {
+    x <- d[group %in% c(g, "background")]; tg <- x$group == g
+    data.table(group = g,
+      frac_hyper = mean(x$hyper[tg]), frac_var = mean(x$var_up[tg]), frac_var_M = mean(x$var_up_M[tg]),
+      or_mean_naive = mh_or(tg, x$hyper, 1), or_mean = mh_or(tg, x$hyper, x$stratum),
+      or_var = mh_or(tg, x$var_up, x$stratum),
+      rho = cor(x$logFC[tg], x$var_r[tg], method = "spearman"))
+  }))
+}
+```
+
+Симулятор: калибровка и модели M0-M5
+
+```{r}
+nnls2 <- function(y, x1, x2, w) {
+  b <- coef(lm(y ~ 0 + x1 + x2, weights = w))
+  if (b[1] < 0) b <- c(0, max(0, coef(lm(y ~ 0 + x2, weights = w))))
+  if (b[2] < 0) b <- c(max(0, coef(lm(y ~ 0 + x1, weights = w))), 0)
+  unname(b)
+}
+
+calibrate <- function(st, model) {
+  d <- copy(st$d)
+  d[, `:=`(pm = 0, pd = 0, h = 0)]
+  if (model != "M0") {
+    d[, grp := if (model %in% c("M1", "M2")) "all" else group]
+    d[, c("pm", "pd") := {
+      w <- 1 / (q0 * (1 - q0))
+      if (model == "M1") { p <- max(0, coef(lm(slope ~ 0 + I(1 - 2 * q0), weights = w))); list(p, p) }
+      else as.list(nnls2(slope, 1 - q0, -q0, w))
+    }, by = grp]
+    d[, h := {
+      w <- 1 / (q0 * (1 - q0)); e <- slope - pm * (1 - q0) + pd * q0
+      v <- sum(w * (e^2 - se^2)) / sum(w * ((pm * (1 - q0))^2 + (pd * q0)^2))
+      sqrt(log(1 + min(max(v, 0), 10)))
+    }, by = grp]
+  }
+  list(model = model, N = Inf, cv = if (model == "M4") person_cv(st) else 0,
+    rates = unique(d[, .(group, pm, pd, h)]))
+}
+
+sim_beta <- function(st, par, t = st$t) {
+  p <- merge(st$d[, .(probe_id, group, q0, v0)], par$rates, by = "group", sort = FALSE)[st$d$probe_id, on = "probe_id"]
+  m <- nrow(p); n <- length(t); q <- p$q0
+  pm <- p$pm * exp(rnorm(m, -p$h^2 / 2, p$h)); pd <- p$pd * exp(rnorm(m, -p$h^2 / 2, p$h))
+  k <- pm + pd; xi <- ifelse(k > 0, pm / k, q)
+  D <- exp(-outer(k, t * exp(rnorm(n, -par$cv^2 / 2, par$cv))))
+  a <- xi + (1 - xi) * D; b <- xi * (1 - D)
+  x <- q * a + (1 - q) * b
+  if (is.finite(par$N)) {
+    V <- (q * a * (1 - a) + (1 - q) * b * (1 - b)) / par$N
+    conc <- pmin(x * (1 - x) / pmax(V, 1e-12) - 1, 1e8)
+    x[] <- rbeta(m * n, x * conc, (1 - x) * conc)
+  }
+  x <- pmin(pmax(x, 1e-3), 1 - 1e-3)
+  s0 <- pmin(sqrt(p$v0) / (q * (1 - q)), 1.5)
+  B <- plogis(qlogis(x) + s0 * rnorm(m * n))
+  dimnames(B) <- list(p$probe_id, NULL)
+  B
+}
+
+refine <- function(ds, st, par) {
+  if (par$model == "M0") return(par)
+  set.seed(1)
+  p2 <- calibrate(age_stats(sim_beta(st, par), ds$X, ds$ann), par$model)
+  r <- merge(par$rates, p2$rates, by = "group", suffixes = c("", ".2"))
+  adj <- function(x, y) ifelse(y > 0, x * pmin(pmax(x / y, 0.5), 2), x)
+  par$rates <- r[, .(group, pm = adj(pm, pm.2), pd = adj(pd, pd.2), h = adj(h, h.2))]
+  par$cv <- sqrt(max(0, 2 * par$cv^2 - p2$cv^2))
+  par
+}
+
+fit_N <- function(ds, st, par, n_probes = 5000) {
+  if (par$model %in% c("M0", "M5")) return(par)
+  i <- seq_len(min(n_probes, nrow(st$d))); sub <- list(d = st$d[i], t = st$t)
+  inv <- c(0, 2^(0:7) / 3200)
+  m <- sapply(inv, function(v) {
+    par$N <- 1 / v; set.seed(1)
+    mean(age_stats(sim_beta(sub, par), ds$X, ds$ann[i])$d$var_rM)
+  })
+  par$N <- 1 / approx(cummax(m), inv, mean(sub$d$var_rM), rule = 2, ties = min)$y
+  par
+}
+
+run_models <- function(ds, st, pars, n_rep = 5) {
+  rbindlist(lapply(pars, function(par) rbindlist(lapply(seq_len(n_rep), function(i) {
+    set.seed(100 + i)
+    s <- age_stats(sim_beta(st, par), ds$X, ds$ann)
+    data.table(model = par$model, rep = i, group_stats(s$d), cv = person_cv(s))
+  }))))
+}
+
+compare <- function(sim, real) {
+  s <- sim[, lapply(.SD, mean), by = .(model, group), .SDcols = -"rep"]
+  r <- data.table(model = "REAL", real)
+  z <- merge(s, real, by = "group", suffixes = c("", ".r"))
+  list(table = rbind(r, s)[order(group)],
+    score = z[, .(score = mean(c(abs(log(or_mean / or_mean.r)), abs(log(or_var / or_var.r)), abs(rho - rho.r),
+      abs(frac_var - frac_var.r), abs(frac_var_M - frac_var_M.r), abs(cv - cv.r)))), by = model][order(score)])
+}
+```
+
+
+
+Визуализация и Калибровка на GSE87571 и Валидация на GSE40279 с теми же параметрами
+
+```{r}
+suppressPackageStartupMessages({
+  library(data.table)
+  library(ggplot2)
+  library(patchwork)
+})
+
+out_dir <- path.expand("~/aging-project/polycomb_extracted/results_blood")
+fig_dir <- file.path(out_dir, "figures_npj")
+dir.create(fig_dir, recursive = TRUE, showWarnings = FALSE)
+
+# ---- PROJECT palette ----
+# CRITICAL: HC (bivalent) and Remaining (background) are NOT separable by colour
+# alone (ΔE00 2.8 protan / 4.7 deutan / grayscale). Every plot MUST duplicate
+# group by shape / linetype. PRC2 gets a darker HC + diamond + dotdash.
+PAL_FILL  <- c(bivalent   = "#A9C9DE", ReprPC  = "#E9B99D",
+               PRC2       = "#7A9CB8", background = "#C6C4D5")
+PAL_CONT  <- c(bivalent   = "#527A95", ReprPC  = "#AE754D",
+               PRC2       = "#4A7392", background = "#77738D")
+PAL_SHAPE <- c(bivalent   = 21, ReprPC  = 24,      # circle / triangle
+               PRC2       = 23, background = 22)   # diamond / square
+PAL_LTY   <- c(bivalent   = "solid", ReprPC  = "dashed",
+               PRC2       = "dotdash", background = "dotted")
+GRP_LEVELS <- c("bivalent", "ReprPC", "PRC2", "background")
+
+# ---- theme: 8 pt, white, Arial/Helvetica (family = "sans") ----
+theme_set(theme_bw(base_size = 8, base_family = "sans") +
+  theme(
+    plot.background  = element_rect(fill = "white", color = NA),
+    panel.background = element_rect(fill = "white", color = NA),
+    panel.grid.minor = element_blank(),
+    panel.grid.major = element_line(color = "grey92", linewidth = 0.25),
+    axis.line        = element_line(color = "black", linewidth = 0.35),
+    axis.ticks       = element_line(color = "black", linewidth = 0.35),
+    axis.text        = element_text(size = 7, color = "black"),
+    axis.title       = element_text(size = 8, color = "black"),
+    strip.text       = element_text(size = 7, face = "bold"),
+    strip.background = element_rect(fill = "grey95", color = NA),
+    legend.text      = element_text(size = 7),
+    legend.title     = element_text(size = 8, face = "bold"),
+    legend.position  = "bottom",
+    legend.key.size  = unit(3.5, "mm"),
+    plot.tag         = element_text(size = 8, face = "bold"),
+    plot.title       = element_text(size = 8, face = "bold"),
+    plot.margin      = margin(2, 2, 2, 2, "mm")
+  ))
+
+# ---- export: PDF (fonts embedded) + SVG (text preserved) + PNG 300 dpi RGB ----
+save_fig <- function(p, name, w_mm = 150, h_mm, dpi = 300) {
+  w_in <- w_mm / 25.4; h_in <- h_mm / 25.4
+
+  grDevices::cairo_pdf(file.path(fig_dir, paste0(name, ".pdf")),
+                       width = w_in, height = h_in, bg = "white",
+                       family = "sans")
+  print(p); grDevices::dev.off()
+
+  svglite::svglite(file.path(fig_dir, paste0(name, ".svg")),
+                   width = w_in, height = h_in, bg = "white")
+  print(p); grDevices::dev.off()
+
+  grDevices::png(file.path(fig_dir, paste0(name, ".png")),
+                 width = w_in, height = h_in, units = "in",
+                 res = dpi, bg = "white", type = "cairo")
+  print(p); grDevices::dev.off()
+
+  message("Saved: ", name,
+          " | size = ", round(w_in * 25.4, 1), " x ", round(h_in * 25.4, 1), " mm")
+}
+
+# ---- helpers ----
+add_group4 <- function(dt) {
+  dt[, group := fcase(is_bivalent, "bivalent",
+                      is_ReprPC,   "ReprPC",
+                      is_PRC2,     "PRC2",
+                      default =    "background")]
+  dt[, group := factor(group, levels = GRP_LEVELS)]
+  dt[]
+}
+add_group2 <- function(dt) {  # for PRC2 vs background comparisons
+  dt[, group := fifelse(is_PRC2, "PRC2", "background")]
+  dt[, group := factor(group, levels = c("PRC2", "background"))]
+  dt[]
+}
+
+# helper: shared legend for guides="collect"
+guide_override <- function(aes_name = "all", size = 2.5) {
+  guide_legend(override.aes = list(alpha = 1, size = size))
+}
+```
+
+```{r}
+install.packages("svglite")
+```
+```{r}
+library(svglite)
+```
+
+
+
+```{r}
+panel_qc <- function(ds) {
+  meta <- fread(file.path(out_dir, paste0(ds, "_meta_keep.tsv")))
+  n <- nrow(meta)
+
+  pA <- ggplot(meta, aes(Age)) +
+    geom_histogram(bins = 30, fill = PAL_FILL["background"],
+                   color = PAL_CONT["background"], linewidth = 0.25) +
+    scale_y_continuous(expand = expansion(mult = c(0, 0.05))) +
+    labs(x = "Age (years)", y = "Samples (n)",
+         subtitle = sprintf("%s | n = %d", ds, n))
+
+  pB <- ggplot(meta, aes(Sex)) +
+    geom_bar(fill = PAL_FILL["background"], color = PAL_CONT["background"],
+             linewidth = 0.3, width = 0.6) +
+    scale_y_continuous(expand = expansion(mult = c(0, 0.05))) +
+    labs(x = NULL, y = "Samples (n)")
+
+  pA | pB
+}
+
+fig1 <- (panel_qc("GSE87571") / panel_qc("GSE40279")) +
+  plot_annotation(tag_levels = "a", tag_prefix = "", tag_suffix = ")")
+save_fig(fig1, "Fig1_cohort_qc", w_mm = 150, h_mm = 100)
+```
+
+
+```{r}
+volcano_panel <- function(v, xcol, ycol, xlab, sub) {
+  ggplot(v, aes(.data[[xcol]], -log10(.data[[ycol]]))) +
+    geom_point(aes(fill = group, shape = group, color = group),
+               alpha = 0.30, size = 0.5, stroke = 0.15) +
+    geom_hline(yintercept = -log10(0.05), linetype = 2,
+               color = "grey40", linewidth = 0.3) +
+    geom_vline(xintercept = 0, linetype = 2,
+               color = "grey40", linewidth = 0.3) +
+    scale_fill_manual(values = PAL_FILL, drop = FALSE) +
+    scale_color_manual(values = PAL_CONT, drop = FALSE) +
+    scale_shape_manual(values = PAL_SHAPE, drop = FALSE) +
+    guides(fill  = guide_legend(override.aes = list(alpha = 1, size = 2.5)),
+           color = guide_legend(override.aes = list(alpha = 1, size = 2.5)),
+           shape = guide_legend(override.aes = list(alpha = 1, size = 2.5))) +
+    labs(x = xlab, y = expression(-log[10]~FDR), subtitle = sub)
+}
+
+v_87571 <- add_group4(fread(file.path(out_dir, "GSE87571_variance_age.tsv.gz"))[has_state == TRUE])
+v_40279 <- add_group4(fread(file.path(out_dir, "GSE40279_variance_age.tsv.gz"))[has_state == TRUE])
+
+fig2 <- wrap_plots(
+  volcano_panel(v_87571, "limma_logFC_M", "limma_fdr",
+                expression(log[2]~FC~"(M-value)"), "GSE87571 — mean (limma)"),
+  volcano_panel(v_87571, "var_r", "var_fdr",
+                expression(r[var]),               "GSE87571 — variance"),
+  volcano_panel(v_40279, "limma_logFC_M", "limma_fdr",
+                expression(log[2]~FC~"(M-value)"), "GSE40279 — mean (limma)"),
+  volcano_panel(v_40279, "var_r", "var_fdr",
+                expression(r[var]),               "GSE40279 — variance"),
+  ncol = 2, guides = "collect"
+) +
+  plot_annotation(tag_levels = "a", tag_prefix = "", tag_suffix = ")") &
+  theme(legend.position = "bottom")
+save_fig(fig2, "Fig2_volcano_mean_var", w_mm = 150, h_mm = 147)
+```
+
+
+
+
+```{r}
+v_all <- rbind(
+  cbind(v_87571[, .(limma_logFC_M, var_r, group)], dataset = "GSE87571"),
+  cbind(v_40279[, .(limma_logFC_M, var_r, group)], dataset = "GSE40279")
+)
+
+rho_dt <- v_all[, .(rho = cor(limma_logFC_M, var_r, method = "spearman",
+                              use = "complete.obs")),
+                by = .(dataset, group)]
+
+pA <- ggplot(v_all, aes(limma_logFC_M, var_r)) +
+  geom_point(aes(fill = group, shape = group, color = group),
+             alpha = 0.15, size = 0.5, stroke = 0.15) +
+  geom_smooth(aes(linetype = group, group = group),
+              method = "lm", se = FALSE, color = "grey20", linewidth = 0.5) +
+  facet_grid(dataset ~ .) +
+  scale_fill_manual(values = PAL_FILL) +
+  scale_color_manual(values = PAL_CONT) +
+  scale_shape_manual(values = PAL_SHAPE) +
+  scale_linetype_manual(values = PAL_LTY) +
+  guides(fill = guide_legend(override.aes = list(alpha = 1, size = 2.5)),
+         shape = guide_legend(override.aes = list(alpha = 1, size = 2.5)),
+         color = guide_legend(override.aes = list(alpha = 1, size = 2.5))) +
+  labs(x = expression(log[2]~FC~"(M-value)"), y = expression(r[var]))
+
+pB <- ggplot(rho_dt, aes(group, rho)) +
+  geom_col(aes(fill = group, linetype = group),
+           color = PAL_CONT[as.character(rho_dt$group)],
+           linewidth = 0.4, width = 0.6) +
+  geom_hline(yintercept = 0, linetype = 2, linewidth = 0.3) +
+  facet_wrap(~ dataset) +
+  scale_fill_manual(values = PAL_FILL, guide = "none") +
+  scale_linetype_manual(values = PAL_LTY, guide = "none") +
+  labs(x = NULL, y = "Spearman rho") +
+  theme(axis.text.x = element_text(angle = 25, hjust = 1))
+
+fig3 <- (pA | pB) +
+  plot_layout(widths = c(1.2, 1), guides = "collect") +
+  plot_annotation(tag_levels = "a", tag_prefix = "", tag_suffix = ")")
+save_fig(fig3, "Fig3_mean_var_coupling", w_mm = 150, h_mm = 95)
+```
+
+
+```{r}
+rs <- fread(file.path(out_dir, "real_summary_stats.tsv"))[group != "background"]
+
+plot_dt <- rbind(
+  rs[, .(dataset, group, effect = "mean (limma)",
+         naive = naive_or_mean, matched = matched_or_mean,
+         obs_exp = obs_exp_mean, z = z_mean)],
+  rs[, .(dataset, group, effect = "variance",
+         naive = naive_or_var, matched = matched_or_var,
+         obs_exp = obs_exp_var, z = z_var)]
+)
+plot_dt[, group := factor(group, levels = c("PRC2", "bivalent", "ReprPC"))]
+
+pA <- ggplot(plot_dt, aes(matched, group)) +
+  geom_vline(xintercept = 1, linetype = 2, linewidth = 0.3) +
+  geom_point(aes(fill = group, shape = group, color = effect),
+             size = 3, stroke = 0.4) +
+  scale_x_log10() +
+  scale_fill_manual(values = PAL_FILL) +
+  scale_color_manual(values = c("mean (limma)" = "#333333",
+                                "variance"     = "#8B5A00")) +
+  scale_shape_manual(values = PAL_SHAPE) +
+  facet_wrap(~ dataset) +
+  labs(x = "Stratified OR (95% CI, log scale)", y = NULL)
+
+pB <- ggplot(plot_dt, aes(obs_exp, group)) +
+  geom_vline(xintercept = 1, linetype = 2, linewidth = 0.3) +
+  geom_point(aes(fill = group, shape = group, color = effect),
+             size = 3, stroke = 0.4) +
+  facet_wrap(~ dataset) +
+  scale_fill_manual(values = PAL_FILL, guide = "none") +
+  scale_shape_manual(values = PAL_SHAPE, guide = "none") +
+  scale_color_manual(values = c("mean (limma)" = "#333333",
+                                "variance"     = "#8B5A00")) +
+  labs(x = "Observed / Expected", y = NULL)
+
+fig4 <- (pA | pB) +
+  plot_layout(guides = "collect") +
+  plot_annotation(tag_levels = "a", tag_prefix = "", tag_suffix = ")")
+save_fig(fig4, "Fig4_enrichment_forest", w_mm = 150, h_mm = 100)
+```
+```{r}
+cmp <- fread(file.path(out_dir, "sim_models_GSE87571.tsv"))
+metric_cols <- intersect(
+  c("frac_hyper","frac_var","frac_var_M",
+    "or_mean_naive","or_mean","or_var","rho","cv"),
+  names(cmp))
+
+# ЯВНО data.table::melt
+long <- data.table::melt(as.data.table(cmp),
+                         id.vars = c("model","group"),
+                         measure.vars = metric_cols)
+
+real <- long[model == "REAL"][, .(group, variable, real_val = value)]
+long <- merge(long[model != "REAL"], real, by = c("group","variable"))
+long[, dev := log(value / real_val)]
+
+pA <- ggplot(long, aes(model, variable, fill = dev)) +
+  geom_tile(color = "white", linewidth = 0.4) +
+  scale_fill_gradient2(low = "#2166AC", mid = "white", high = "#B2182B",
+                       midpoint = 0, name = "log(sim / real)") +
+  facet_wrap(~ group, nrow = 1) +
+  labs(x = "Model", y = NULL)
+
+score <- long[, .(score = mean(abs(dev))), by = model][order(score)]
+
+pB <- ggplot(score, aes(score, reorder(model, score))) +
+  geom_col(aes(fill = reorder(model, score)),
+           color = "grey30", linewidth = 0.3) +
+  scale_fill_viridis_d(guide = "none") +
+  labs(x = "Mean |log(sim / real)|", y = "Model")
+
+fig5 <- (pA / pB) +
+  plot_layout(heights = c(1.3, 1)) +
+  plot_annotation(tag_levels = "a", tag_prefix = "", tag_suffix = ")")
+save_fig(fig5, "Fig5_simulator_fit", w_mm = 150, h_mm = 110)
+```
+
+```{r}
+l1 <- fread(file.path(out_dir, "GSE87571_limma_age_all.tsv.gz"))[, .(probe_id, logFC1 = logFC, fdr1 = adj.P.Val)]
+l2 <- fread(file.path(out_dir, "GSE40279_limma_age_all.tsv.gz"))[, .(probe_id, logFC2 = logFC, fdr2 = adj.P.Val)]
+vv <- fread(file.path(out_dir, "GSE87571_variance_age.tsv.gz"))[has_state == TRUE,
+             .(probe_id, is_PRC2, is_bivalent, is_ReprPC)]
+m <- merge(merge(l1, l2, by = "probe_id"), vv, by = "probe_id")
+m <- add_group4(m)
+rho <- cor(m$logFC1, m$logFC2, method = "spearman", use = "complete.obs")
+
+pA <- ggplot(m, aes(logFC1, logFC2)) +
+  geom_point(aes(fill = group, shape = group, color = group),
+             alpha = 0.15, size = 0.5, stroke = 0.15) +
+  geom_smooth(aes(linetype = group, group = group),
+              method = "lm", se = FALSE, color = "grey20", linewidth = 0.5) +
+  scale_fill_manual(values = PAL_FILL) +
+  scale_color_manual(values = PAL_CONT) +
+  scale_shape_manual(values = PAL_SHAPE) +
+  scale_linetype_manual(values = PAL_LTY) +
+  guides(fill  = guide_legend(override.aes = list(alpha = 1, size = 2.5)),
+         color = guide_legend(override.aes = list(alpha = 1, size = 2.5)),
+         shape = guide_legend(override.aes = list(alpha = 1, size = 2.5))) +
+  labs(x = "GSE87571 log2 FC (M-value)", y = "GSE40279 log2 FC (M-value)",
+       subtitle = sprintf("Spearman rho = %.3f (n = %d)", rho, nrow(m)))
+
+cmp2 <- fread(file.path(out_dir, "sim_models_GSE40279_validation.tsv"))
+long2 <- data.table::melt(as.data.table(cmp2),
+                          id.vars = c("model","group"),
+                          measure.vars = intersect(metric_cols, names(cmp2)))
+real2 <- long2[model == "REAL"][, .(group, variable, real_val = value)]
+long2 <- merge(long2[model != "REAL"], real2, by = c("group","variable"))
+long2[, dev := log(value / real_val)]
+long2[, group := factor(group, levels = GRP_LEVELS)]
+
+pB <- ggplot(long2, aes(model, variable, fill = dev)) +
+  geom_tile(color = "white", linewidth = 0.4) +
+  scale_fill_gradient2(low = "#2166AC", mid = "white", high = "#B2182B",
+                       midpoint = 0, name = "log(sim/real)") +
+  facet_wrap(~ group, nrow = 1) +
+  labs(x = "Model", y = NULL, subtitle = "GSE40279 (params from GSE87571)")
+
+fig6 <- (pA / pB) +
+  plot_layout(heights = c(1, 0.9), guides = "collect") +
+  plot_annotation(tag_levels = "a", tag_prefix = "", tag_suffix = ")")
+save_fig(fig6, "Fig6_validation_cross_dataset", w_mm = 150, h_mm = 120)
+```
+
+
+
+
+```{r}
+
+score2 <- long2[, .(score = mean(abs(dev))), by = model][order(score)]
+print(score2)
+
+pC <- ggplot(score2, aes(score, reorder(model, score))) +
+  geom_col(aes(fill = reorder(model, score)),
+           color = "grey30", linewidth = 0.3) +
+  scale_fill_viridis_d(guide = "none") +
+  labs(x = "Mean |log(sim / real)|", y = "Model",
+       subtitle = "GSE40279 (params from GSE87571)")
+
+fig6 <- (pA / (pB | pC)) +
+  plot_layout(heights = c(1, 0.9), guides = "collect") +
+  plot_annotation(tag_levels = "a", tag_prefix = "", tag_suffix = ")")
+save_fig(fig6, "Fig6_validation_cross_dataset", w_mm = 150, h_mm = 130)
+```
+```{r}
+save.image(file = "my_environment.RData")
+```
+
+
+```{r}
+install.packages("renv")
+renv::init()      # инициализация в проекте
+renv::snapshot()  # создаст renv.lock
+```
+
+
+
+
+
+
+
+

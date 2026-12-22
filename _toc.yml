@@ -66,3 +66,4 @@ parts:
   - file: projects/2026
     sections:
     - file: projects/2026/pharmacogenes/report
+    - file: projects/2026/polycomb/report
